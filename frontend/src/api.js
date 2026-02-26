@@ -71,6 +71,21 @@ export default {
   deleteUser(id) { return api.delete(`/users/${id}`) },
   getRoles() { return api.get('/users/roles') },
 
+  // Products
+  getProducts(params) { return api.get('/products', { params }) },
+  getProduct(id) { return api.get(`/products/${id}`) },
+  createProduct(data) { return api.post('/products', data) },
+  updateProduct(id, data) { return api.put(`/products/${id}`, data) },
+  deleteProduct(id) { return api.delete(`/products/${id}`) },
+
+  // Quotes
+  getQuotes(params) { return api.get('/quotes', { params }) },
+  getQuote(id) { return api.get(`/quotes/${id}`) },
+  createQuote(data) { return api.post('/quotes', data) },
+  updateQuote(id, data) { return api.put(`/quotes/${id}`, data) },
+  updateQuoteStatus(id, data) { return api.put(`/quotes/${id}/status`, data) },
+  deleteQuote(id) { return api.delete(`/quotes/${id}`) },
+
   // Notifications
   getNotifications(unreadOnly = false) { return api.get('/notifications', { params: { unreadOnly } }) },
   getUnreadCount() { return api.get('/notifications/count') },

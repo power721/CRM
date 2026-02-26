@@ -37,6 +37,8 @@ const navItems = [
   { path: '/contacts', labelKey: 'nav.contacts', icon: '👤' },
   { path: '/deals', labelKey: 'nav.deals', icon: '💰' },
   { path: '/activities', labelKey: 'nav.activities', icon: '📋' },
+  { path: '/products', labelKey: 'nav.products', icon: '📦' },
+  { path: '/quotes', labelKey: 'nav.quotes', icon: '📄' },
 ]
 
 const locales = ['en', 'zh', 'zh-TW', 'ja', 'ko']

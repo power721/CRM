@@ -22,6 +22,7 @@ public class DataInitializer implements CommandLineRunner {
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ProductRepository productRepository;
 
     public DataInitializer(CustomerRepository customerRepository,
                            ContactRepository contactRepository,
@@ -29,7 +30,8 @@ public class DataInitializer implements CommandLineRunner {
                            ActivityRepository activityRepository,
                            RoleRepository roleRepository,
                            UserRepository userRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder,
+                           ProductRepository productRepository) {
         this.customerRepository = customerRepository;
         this.contactRepository = contactRepository;
         this.dealRepository = dealRepository;
@@ -37,11 +39,13 @@ public class DataInitializer implements CommandLineRunner {
         this.roleRepository = roleRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.productRepository = productRepository;
     }
 
     @Override
     public void run(String... args) {
         initRolesAndUsers();
+        initProducts();
         if (customerRepository.count() > 0) return;
 
         Customer c1 = new Customer();
@@ -187,6 +191,50 @@ public class DataInitializer implements CommandLineRunner {
         a5.setDescription("Completed onboarding for new platform");
         a5.setCompleted(true);
         activityRepository.save(a5);
+    }
+
+    private void initProducts() {
+        if (productRepository.count() > 0) return;
+
+        Product p1 = new Product();
+        p1.setName("CRM Enterprise License");
+        p1.setDescription("Annual enterprise CRM license for unlimited users");
+        p1.setPrice(new BigDecimal("9999.00"));
+        p1.setCategory("Software");
+        p1.setSku("CRM-ENT-001");
+        productRepository.save(p1);
+
+        Product p2 = new Product();
+        p2.setName("CRM Professional License");
+        p2.setDescription("Annual professional CRM license for up to 50 users");
+        p2.setPrice(new BigDecimal("4999.00"));
+        p2.setCategory("Software");
+        p2.setSku("CRM-PRO-001");
+        productRepository.save(p2);
+
+        Product p3 = new Product();
+        p3.setName("Implementation Service");
+        p3.setDescription("Full CRM implementation and data migration service");
+        p3.setPrice(new BigDecimal("15000.00"));
+        p3.setCategory("Service");
+        p3.setSku("SVC-IMP-001");
+        productRepository.save(p3);
+
+        Product p4 = new Product();
+        p4.setName("Training Package");
+        p4.setDescription("On-site training for up to 20 users (3 days)");
+        p4.setPrice(new BigDecimal("3000.00"));
+        p4.setCategory("Service");
+        p4.setSku("SVC-TRN-001");
+        productRepository.save(p4);
+
+        Product p5 = new Product();
+        p5.setName("Annual Support Plan");
+        p5.setDescription("24/7 premium support with dedicated account manager");
+        p5.setPrice(new BigDecimal("2400.00"));
+        p5.setCategory("Support");
+        p5.setSku("SUP-PRM-001");
+        productRepository.save(p5);
     }
 
     private void initRolesAndUsers() {

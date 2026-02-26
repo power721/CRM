@@ -47,6 +47,15 @@ const navGroups = [
     ],
   },
   {
+    labelKey: 'nav.group.marketing',
+    items: [
+      { path: '/campaigns', labelKey: 'nav.campaigns', icon: '📢' },
+      { path: '/sms', labelKey: 'nav.sms', icon: '📱' },
+      { path: '/marketing-forms', labelKey: 'nav.marketingForms', icon: '📋' },
+      { path: '/channel-analytics', labelKey: 'nav.channelAnalytics', icon: '📊' },
+    ],
+  },
+  {
     labelKey: 'nav.group.operations',
     items: [
       { path: '/activities', labelKey: 'nav.activities', icon: '📋' },

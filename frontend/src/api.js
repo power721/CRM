@@ -195,6 +195,33 @@ export default {
   cancelFollowUpPlan(id) { return api.put(`/follow-up-plans/${id}/cancel`) },
   deleteFollowUpPlan(id) { return api.delete(`/follow-up-plans/${id}`) },
 
+  // Campaigns
+  getCampaigns(params) { return api.get('/campaigns', { params }) },
+  getCampaign(id) { return api.get(`/campaigns/${id}`) },
+  createCampaign(data) { return api.post('/campaigns', data) },
+  updateCampaign(id, data) { return api.put(`/campaigns/${id}`, data) },
+  startCampaign(id) { return api.put(`/campaigns/${id}/start`) },
+  pauseCampaign(id) { return api.put(`/campaigns/${id}/pause`) },
+  completeCampaign(id) { return api.put(`/campaigns/${id}/complete`) },
+  cancelCampaign(id) { return api.put(`/campaigns/${id}/cancel`) },
+  deleteCampaign(id) { return api.delete(`/campaigns/${id}`) },
+
+  // SMS
+  getSmsMessages(params) { return api.get('/sms', { params }) },
+  getSmsMessage(id) { return api.get(`/sms/${id}`) },
+  sendSmsBulk(data) { return api.post('/sms/send', data) },
+  getSmsStats() { return api.get('/sms/stats') },
+  deleteSmsMessage(id) { return api.delete(`/sms/${id}`) },
+
+  // Marketing Forms
+  getMarketingForms(params) { return api.get('/marketing-forms', { params }) },
+  getMarketingForm(id) { return api.get(`/marketing-forms/${id}`) },
+  getActiveMarketingForms() { return api.get('/marketing-forms/active') },
+  createMarketingForm(data) { return api.post('/marketing-forms', data) },
+  updateMarketingForm(id, data) { return api.put(`/marketing-forms/${id}`, data) },
+  submitMarketingForm(id, data) { return api.post(`/marketing-forms/${id}/submit`, data) },
+  deleteMarketingForm(id) { return api.delete(`/marketing-forms/${id}`) },
+
   // Audit Logs
   getAuditLogs(params) { return api.get('/audit-logs', { params }) },
 
@@ -203,6 +230,7 @@ export default {
   getPerformanceReport() { return api.get('/reports/performance') },
   getConversionAnalysis() { return api.get('/reports/conversion') },
   getSalesForecast() { return api.get('/reports/forecast') },
+  getChannelAnalytics() { return api.get('/reports/channel-analytics') },
 
   // Import/Export
   exportCsv(entity) { return api.get(`/import-export/export/${entity}/csv`, { responseType: 'blob' }) },

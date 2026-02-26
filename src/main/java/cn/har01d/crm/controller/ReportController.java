@@ -34,4 +34,9 @@ public class ReportController {
     public Map<String, Object> forecast() {
         return reportService.getSalesForecast();
     }
+
+    @GetMapping("/channel-analytics")
+    public Map<String, Object> channelAnalytics() {
+        return reportService.getChannelAnalytics();
+    }
 }

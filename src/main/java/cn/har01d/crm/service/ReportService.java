@@ -1,10 +1,10 @@
 package cn.har01d.crm.service;
 
+import cn.har01d.crm.entity.Campaign;
 import cn.har01d.crm.entity.Customer;
 import cn.har01d.crm.entity.Deal;
-import cn.har01d.crm.repository.ActivityRepository;
-import cn.har01d.crm.repository.CustomerRepository;
-import cn.har01d.crm.repository.DealRepository;
+import cn.har01d.crm.entity.Lead;
+import cn.har01d.crm.repository.*;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -21,13 +21,19 @@ public class ReportService {
     private final DealRepository dealRepository;
     private final CustomerRepository customerRepository;
     private final ActivityRepository activityRepository;
+    private final LeadRepository leadRepository;
+    private final CampaignRepository campaignRepository;
 
     public ReportService(DealRepository dealRepository,
                          CustomerRepository customerRepository,
-                         ActivityRepository activityRepository) {
+                         ActivityRepository activityRepository,
+                         LeadRepository leadRepository,
+                         CampaignRepository campaignRepository) {
         this.dealRepository = dealRepository;
         this.customerRepository = customerRepository;
         this.activityRepository = activityRepository;
+        this.leadRepository = leadRepository;
+        this.campaignRepository = campaignRepository;
     }
 
     public Map<String, Object> getSalesTrends(int months) {
@@ -275,6 +281,77 @@ public class ReportService {
         result.put("historicalWinRate", round(historicalWinRate));
         result.put("totalWon", totalWon);
         result.put("wonCount", wonCount);
+        return result;
+    }
+
+    public Map<String, Object> getChannelAnalytics() {
+        List<Lead> allLeads = leadRepository.findAll();
+        List<Customer> allCustomers = customerRepository.findAll();
+        List<Campaign> allCampaigns = campaignRepository.findAll();
+
+        // Leads by source channel
+        Map<String, Long> leadsByChannel = new LinkedHashMap<>();
+        Map<String, Long> convertedByChannel = new LinkedHashMap<>();
+        for (Lead.LeadSource src : Lead.LeadSource.values()) {
+            long count = allLeads.stream().filter(l -> l.getSource() == src).count();
+            long converted = allLeads.stream().filter(l -> l.getSource() == src && l.getStatus() == Lead.LeadStatus.CONVERTED).count();
+            if (count > 0) {
+                leadsByChannel.put(src.name(), count);
+                convertedByChannel.put(src.name(), converted);
+            }
+        }
+
+        // Customers by source
+        Map<String, Long> customersBySource = new LinkedHashMap<>();
+        for (Customer.CustomerSource src : Customer.CustomerSource.values()) {
+            long count = allCustomers.stream().filter(c -> c.getSource() == src).count();
+            if (count > 0) customersBySource.put(src.name(), count);
+        }
+
+        // Campaign stats
+        long totalCampaigns = allCampaigns.size();
+        long activeCampaigns = allCampaigns.stream().filter(c -> c.getStatus() == Campaign.CampaignStatus.RUNNING).count();
+        int totalSent = allCampaigns.stream().mapToInt(Campaign::getSentCount).sum();
+        int totalOpens = allCampaigns.stream().mapToInt(Campaign::getOpenCount).sum();
+        int totalClicks = allCampaigns.stream().mapToInt(Campaign::getClickCount).sum();
+        int totalConverts = allCampaigns.stream().mapToInt(Campaign::getConvertCount).sum();
+        BigDecimal totalBudget = allCampaigns.stream()
+                .map(c -> c.getBudget() != null ? c.getBudget() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalCost = allCampaigns.stream()
+                .map(c -> c.getActualCost() != null ? c.getActualCost() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Campaign by type
+        Map<String, Long> campaignsByType = new LinkedHashMap<>();
+        for (Campaign.CampaignType t : Campaign.CampaignType.values()) {
+            long count = allCampaigns.stream().filter(c -> c.getType() == t).count();
+            if (count > 0) campaignsByType.put(t.name(), count);
+        }
+
+        // Conversion rates
+        double openRate = totalSent > 0 ? round((double) totalOpens / totalSent * 100) : 0;
+        double clickRate = totalOpens > 0 ? round((double) totalClicks / totalOpens * 100) : 0;
+        double convertRate = totalClicks > 0 ? round((double) totalConverts / totalClicks * 100) : 0;
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("leadsByChannel", leadsByChannel);
+        result.put("convertedByChannel", convertedByChannel);
+        result.put("customersBySource", customersBySource);
+        result.put("totalCampaigns", totalCampaigns);
+        result.put("activeCampaigns", activeCampaigns);
+        result.put("totalSent", totalSent);
+        result.put("totalOpens", totalOpens);
+        result.put("totalClicks", totalClicks);
+        result.put("totalConverts", totalConverts);
+        result.put("totalBudget", totalBudget);
+        result.put("totalCost", totalCost);
+        result.put("campaignsByType", campaignsByType);
+        result.put("openRate", openRate);
+        result.put("clickRate", clickRate);
+        result.put("convertRate", convertRate);
+        result.put("totalLeads", allLeads.size());
+        result.put("totalCustomers", allCustomers.size());
         return result;
     }
 

@@ -31,6 +31,11 @@ import FollowUps from './views/FollowUps.vue'
 import Leads from './views/Leads.vue'
 import LeadForm from './views/LeadForm.vue'
 import SalesForecast from './views/SalesForecast.vue'
+import Campaigns from './views/Campaigns.vue'
+import CampaignForm from './views/CampaignForm.vue'
+import SmsMessages from './views/SmsMessages.vue'
+import MarketingForms from './views/MarketingForms.vue'
+import ChannelAnalytics from './views/ChannelAnalytics.vue'
 import Contracts from './views/Contracts.vue'
 import ContractForm from './views/ContractForm.vue'
 import Payments from './views/Payments.vue'
@@ -48,6 +53,12 @@ const routes = [
   { path: '/leads/new', name: 'NewLead', component: LeadForm },
   { path: '/leads/:id/edit', name: 'EditLead', component: LeadForm },
   { path: '/forecast', name: 'SalesForecast', component: SalesForecast },
+  { path: '/campaigns', name: 'Campaigns', component: Campaigns },
+  { path: '/campaigns/new', name: 'NewCampaign', component: CampaignForm },
+  { path: '/campaigns/:id/edit', name: 'EditCampaign', component: CampaignForm },
+  { path: '/sms', name: 'SmsMessages', component: SmsMessages },
+  { path: '/marketing-forms', name: 'MarketingForms', component: MarketingForms },
+  { path: '/channel-analytics', name: 'ChannelAnalytics', component: ChannelAnalytics },
   { path: '/tags', name: 'Tags', component: Tags },
   { path: '/pool', name: 'SeaPool', component: SeaPool },
   { path: '/contacts', name: 'Contacts', component: Contacts },

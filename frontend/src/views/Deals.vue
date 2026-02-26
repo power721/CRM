@@ -1,12 +1,17 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import api from '../api.js'
+
+const { t, locale } = useI18n()
 
 const deals = ref([])
 const loading = ref(true)
 
 function formatCurrency(val) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0)
+  const locMap = { en: 'en-US', zh: 'zh-CN', 'zh-TW': 'zh-TW', ja: 'ja-JP', ko: 'ko-KR' }
+  const loc = locMap[locale.value] || 'en-US'
+  return new Intl.NumberFormat(loc, { style: 'currency', currency: 'USD' }).format(val || 0)
 }
 
 async function load() {
@@ -22,7 +27,7 @@ async function load() {
 }
 
 async function remove(id) {
-  if (!confirm('Delete this deal?')) return
+  if (!confirm(t('common.confirmDelete'))) return
   try {
     await api.deleteDeal(id)
     await load()
@@ -37,40 +42,40 @@ onMounted(load)
 <template>
   <div>
     <div class="page-header">
-      <h2>Deals</h2>
-      <router-link to="/deals/new" class="btn btn-primary">+ New Deal</router-link>
+      <h2>{{ $t('deals.title') }}</h2>
+      <router-link to="/deals/new" class="btn btn-primary">{{ $t('deals.newDeal') }}</router-link>
     </div>
 
     <div class="card">
       <table class="data-table" v-if="deals.length">
         <thead>
           <tr>
-            <th>Title</th>
-            <th>Amount</th>
-            <th>Stage</th>
-            <th>Customer</th>
-            <th>Close Date</th>
-            <th>Actions</th>
+            <th>{{ $t('deals.dealTitle') }}</th>
+            <th>{{ $t('deals.amount') }}</th>
+            <th>{{ $t('deals.stage') }}</th>
+            <th>{{ $t('common.customer') }}</th>
+            <th>{{ $t('deals.closeDate') }}</th>
+            <th>{{ $t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="d in deals" :key="d.id">
             <td><strong>{{ d.title }}</strong></td>
             <td>{{ formatCurrency(d.amount) }}</td>
-            <td><span class="badge" :class="'badge-' + d.stage?.toLowerCase()">{{ d.stage?.replace('_', ' ') }}</span></td>
+            <td><span class="badge" :class="'badge-' + d.stage?.toLowerCase()">{{ d.stage ? $t('deals.stages.' + d.stage) : '' }}</span></td>
             <td>{{ d.customer?.name || '-' }}</td>
             <td>{{ d.expectedCloseDate || '-' }}</td>
             <td class="actions">
-              <router-link :to="`/deals/${d.id}/edit`" class="btn btn-secondary btn-sm">Edit</router-link>
-              <button class="btn btn-danger btn-sm" @click="remove(d.id)">Delete</button>
+              <router-link :to="`/deals/${d.id}/edit`" class="btn btn-secondary btn-sm">{{ $t('common.edit') }}</router-link>
+              <button class="btn btn-danger btn-sm" @click="remove(d.id)">{{ $t('common.delete') }}</button>
             </td>
           </tr>
         </tbody>
       </table>
 
       <div v-else-if="!loading" class="empty-state">
-        <p>No deals found</p>
-        <router-link to="/deals/new" class="btn btn-primary">Create your first deal</router-link>
+        <p>{{ $t('deals.noDeals') }}</p>
+        <router-link to="/deals/new" class="btn btn-primary">{{ $t('deals.addFirst') }}</router-link>
       </div>
     </div>
   </div>

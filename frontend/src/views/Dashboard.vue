@@ -1,7 +1,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import api from '../api.js'
 
+const { t, locale } = useI18n()
 const data = ref(null)
 const loading = ref(true)
 
@@ -17,53 +19,55 @@ onMounted(async () => {
 })
 
 function formatCurrency(val) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0)
+  const locMap = { en: 'en-US', zh: 'zh-CN', 'zh-TW': 'zh-TW', ja: 'ja-JP', ko: 'ko-KR' }
+  const loc = locMap[locale.value] || 'en-US'
+  return new Intl.NumberFormat(loc, { style: 'currency', currency: 'USD' }).format(val || 0)
 }
 </script>
 
 <template>
   <div>
     <div class="page-header">
-      <h2>Dashboard</h2>
+      <h2>{{ $t('dashboard.title') }}</h2>
     </div>
 
-    <div v-if="loading" class="card">Loading...</div>
+    <div v-if="loading" class="card">{{ $t('common.loading') }}</div>
 
     <template v-if="data">
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-label">Total Customers</div>
+          <div class="stat-label">{{ $t('dashboard.totalCustomers') }}</div>
           <div class="stat-value">{{ data.totalCustomers }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Total Contacts</div>
+          <div class="stat-label">{{ $t('dashboard.totalContacts') }}</div>
           <div class="stat-value">{{ data.totalContacts }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Open Deals</div>
+          <div class="stat-label">{{ $t('dashboard.openDeals') }}</div>
           <div class="stat-value">{{ data.openDeals }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Won Deals</div>
+          <div class="stat-label">{{ $t('dashboard.wonDeals') }}</div>
           <div class="stat-value">{{ data.wonDeals }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Total Revenue</div>
+          <div class="stat-label">{{ $t('dashboard.totalRevenue') }}</div>
           <div class="stat-value">{{ formatCurrency(data.totalRevenue) }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Pipeline Value</div>
+          <div class="stat-label">{{ $t('dashboard.pipelineValue') }}</div>
           <div class="stat-value">{{ formatCurrency(data.pipelineValue) }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Pending Activities</div>
+          <div class="stat-label">{{ $t('dashboard.pendingActivities') }}</div>
           <div class="stat-value">{{ data.pendingActivities }}</div>
         </div>
       </div>
 
       <div class="dashboard-grid">
         <div class="card">
-          <h3>Customers by Status</h3>
+          <h3>{{ $t('dashboard.customersByStatus') }}</h3>
           <div class="chart-bars" v-if="data.customersByStatus">
             <div class="bar-item" v-for="(count, status) in data.customersByStatus" :key="status">
               <span class="bar-label">{{ status }}</span>
@@ -76,7 +80,7 @@ function formatCurrency(val) {
         </div>
 
         <div class="card">
-          <h3>Deals by Stage</h3>
+          <h3>{{ $t('dashboard.dealsByStage') }}</h3>
           <div class="chart-bars" v-if="data.dealsByStage">
             <div class="bar-item" v-for="(count, stage) in data.dealsByStage" :key="stage">
               <span class="bar-label">{{ stage.replace('_', ' ') }}</span>
@@ -90,14 +94,14 @@ function formatCurrency(val) {
       </div>
 
       <div class="card" style="margin-top: 24px">
-        <h3>Recent Activities</h3>
+        <h3>{{ $t('dashboard.recentActivities') }}</h3>
         <table class="data-table" v-if="data.recentActivities?.length">
           <thead>
             <tr>
-              <th>Subject</th>
-              <th>Type</th>
-              <th>Customer</th>
-              <th>Status</th>
+              <th>{{ $t('dashboard.subject') }}</th>
+              <th>{{ $t('common.type') }}</th>
+              <th>{{ $t('common.customer') }}</th>
+              <th>{{ $t('common.status') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -105,11 +109,11 @@ function formatCurrency(val) {
               <td>{{ a.subject }}</td>
               <td><span class="badge">{{ a.type }}</span></td>
               <td>{{ a.customer?.name || '-' }}</td>
-              <td>{{ a.completed ? '✅ Done' : '⏳ Pending' }}</td>
+              <td>{{ a.completed ? '✅ ' + $t('common.done') : '⏳ ' + $t('common.pending') }}</td>
             </tr>
           </tbody>
         </table>
-        <div v-else class="empty-state"><p>No activities yet</p></div>
+        <div v-else class="empty-state"><p>{{ $t('dashboard.noActivities') }}</p></div>
       </div>
     </template>
   </div>

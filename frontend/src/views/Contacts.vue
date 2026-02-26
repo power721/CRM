@@ -1,6 +1,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import api from '../api.js'
+
+const { t } = useI18n()
 
 const contacts = ref([])
 const search = ref('')
@@ -20,7 +23,7 @@ async function load() {
 }
 
 async function remove(id) {
-  if (!confirm('Delete this contact?')) return
+  if (!confirm(t('common.confirmDelete'))) return
   try {
     await api.deleteContact(id)
     await load()
@@ -35,25 +38,25 @@ onMounted(load)
 <template>
   <div>
     <div class="page-header">
-      <h2>Contacts</h2>
-      <router-link to="/contacts/new" class="btn btn-primary">+ New Contact</router-link>
+      <h2>{{ $t('contacts.title') }}</h2>
+      <router-link to="/contacts/new" class="btn btn-primary">{{ $t('contacts.newContact') }}</router-link>
     </div>
 
     <div class="card">
       <div class="search-bar">
-        <input v-model="search" @keyup.enter="load" placeholder="Search contacts..." />
-        <button class="btn btn-secondary" @click="load">Search</button>
+        <input v-model="search" @keyup.enter="load" :placeholder="$t('contacts.searchPlaceholder')" />
+        <button class="btn btn-secondary" @click="load">{{ $t('common.search') }}</button>
       </div>
 
       <table class="data-table" v-if="contacts.length">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Position</th>
-            <th>Company</th>
-            <th>Actions</th>
+            <th>{{ $t('common.name') }}</th>
+            <th>{{ $t('common.email') }}</th>
+            <th>{{ $t('common.phone') }}</th>
+            <th>{{ $t('contacts.position') }}</th>
+            <th>{{ $t('customers.company') }}</th>
+            <th>{{ $t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -64,16 +67,16 @@ onMounted(load)
             <td>{{ c.position }}</td>
             <td>{{ c.customer?.name || '-' }}</td>
             <td class="actions">
-              <router-link :to="`/contacts/${c.id}/edit`" class="btn btn-secondary btn-sm">Edit</router-link>
-              <button class="btn btn-danger btn-sm" @click="remove(c.id)">Delete</button>
+              <router-link :to="`/contacts/${c.id}/edit`" class="btn btn-secondary btn-sm">{{ $t('common.edit') }}</router-link>
+              <button class="btn btn-danger btn-sm" @click="remove(c.id)">{{ $t('common.delete') }}</button>
             </td>
           </tr>
         </tbody>
       </table>
 
       <div v-else-if="!loading" class="empty-state">
-        <p>No contacts found</p>
-        <router-link to="/contacts/new" class="btn btn-primary">Add your first contact</router-link>
+        <p>{{ $t('contacts.noContacts') }}</p>
+        <router-link to="/contacts/new" class="btn btn-primary">{{ $t('contacts.addFirst') }}</router-link>
       </div>
     </div>
   </div>

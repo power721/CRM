@@ -1,8 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import api from '../api.js'
 
+const { t } = useI18n()
 const router = useRouter()
 const customers = ref([])
 const search = ref('')
@@ -22,7 +24,7 @@ async function load() {
 }
 
 async function remove(id) {
-  if (!confirm('Delete this customer?')) return
+  if (!confirm(t('common.confirmDelete'))) return
   try {
     await api.deleteCustomer(id)
     await load()
@@ -37,26 +39,26 @@ onMounted(load)
 <template>
   <div>
     <div class="page-header">
-      <h2>Customers</h2>
-      <router-link to="/customers/new" class="btn btn-primary">+ New Customer</router-link>
+      <h2>{{ $t('customers.title') }}</h2>
+      <router-link to="/customers/new" class="btn btn-primary">{{ $t('customers.newCustomer') }}</router-link>
     </div>
 
     <div class="card">
       <div class="search-bar">
-        <input v-model="search" @keyup.enter="load" placeholder="Search customers..." />
-        <button class="btn btn-secondary" @click="load">Search</button>
+        <input v-model="search" @keyup.enter="load" :placeholder="$t('customers.searchPlaceholder')" />
+        <button class="btn btn-secondary" @click="load">{{ $t('common.search') }}</button>
       </div>
 
       <table class="data-table" v-if="customers.length">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Company</th>
-            <th>Status</th>
-            <th>Industry</th>
-            <th>Actions</th>
+            <th>{{ $t('common.name') }}</th>
+            <th>{{ $t('common.email') }}</th>
+            <th>{{ $t('common.phone') }}</th>
+            <th>{{ $t('customers.company') }}</th>
+            <th>{{ $t('common.status') }}</th>
+            <th>{{ $t('customers.industry') }}</th>
+            <th>{{ $t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -68,16 +70,16 @@ onMounted(load)
             <td><span class="badge" :class="'badge-' + c.status?.toLowerCase()">{{ c.status }}</span></td>
             <td>{{ c.industry }}</td>
             <td class="actions">
-              <router-link :to="`/customers/${c.id}/edit`" class="btn btn-secondary btn-sm">Edit</router-link>
-              <button class="btn btn-danger btn-sm" @click="remove(c.id)">Delete</button>
+              <router-link :to="`/customers/${c.id}/edit`" class="btn btn-secondary btn-sm">{{ $t('common.edit') }}</router-link>
+              <button class="btn btn-danger btn-sm" @click="remove(c.id)">{{ $t('common.delete') }}</button>
             </td>
           </tr>
         </tbody>
       </table>
 
       <div v-else-if="!loading" class="empty-state">
-        <p>No customers found</p>
-        <router-link to="/customers/new" class="btn btn-primary">Add your first customer</router-link>
+        <p>{{ $t('customers.noCustomers') }}</p>
+        <router-link to="/customers/new" class="btn btn-primary">{{ $t('customers.addFirst') }}</router-link>
       </div>
     </div>
   </div>

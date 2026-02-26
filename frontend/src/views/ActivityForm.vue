@@ -1,7 +1,10 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import api from '../api.js'
+
+const { t } = useI18n()
 
 const router = useRouter()
 const route = useRoute()
@@ -51,7 +54,7 @@ async function save() {
     router.push('/activities')
   } catch (e) {
     console.error('Failed to save', e)
-    alert('Failed to save activity. Please check all required fields.')
+    alert(t('common.saveFailed'))
   }
 }
 </script>
@@ -59,52 +62,52 @@ async function save() {
 <template>
   <div>
     <div class="page-header">
-      <h2>{{ isEdit ? 'Edit Activity' : 'New Activity' }}</h2>
+      <h2>{{ isEdit ? $t('activities.editActivity') : $t('activities.newActivityTitle') }}</h2>
     </div>
 
     <div class="card">
       <form @submit.prevent="save">
         <div class="form-row">
           <div class="form-group">
-            <label>Subject *</label>
+            <label>{{ $t('activities.subject') }} *</label>
             <input v-model="form.subject" class="form-control" required />
           </div>
           <div class="form-group">
-            <label>Type</label>
+            <label>{{ $t('common.type') }}</label>
             <select v-model="form.type" class="form-control">
-              <option v-for="t in types" :key="t" :value="t">{{ t }}</option>
+              <option v-for="tp in types" :key="tp" :value="tp">{{ $t('activities.types.' + tp) }}</option>
             </select>
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label>Customer</label>
+            <label>{{ $t('common.customer') }}</label>
             <select class="form-control" :value="form.customer?.id" @change="setCustomer($event.target.value)">
-              <option value="">-- Select Customer --</option>
+              <option value="">{{ $t('common.selectCustomer') }}</option>
               <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Due Date</label>
+            <label>{{ $t('activities.dueDate') }}</label>
             <input v-model="form.dueDate" type="datetime-local" class="form-control" />
           </div>
         </div>
 
         <div class="form-group">
-          <label>Description</label>
+          <label>{{ $t('common.description') }}</label>
           <textarea v-model="form.description" class="form-control"></textarea>
         </div>
 
         <div class="form-group" v-if="isEdit">
           <label>
-            <input type="checkbox" v-model="form.completed" /> Completed
+            <input type="checkbox" v-model="form.completed" /> {{ $t('common.completed') }}
           </label>
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary">{{ isEdit ? 'Update' : 'Create' }}</button>
-          <router-link to="/activities" class="btn btn-secondary">Cancel</router-link>
+          <button type="submit" class="btn btn-primary">{{ isEdit ? $t('common.update') : $t('common.create') }}</button>
+          <router-link to="/activities" class="btn btn-secondary">{{ $t('common.cancel') }}</router-link>
         </div>
       </form>
     </div>

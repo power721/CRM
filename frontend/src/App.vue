@@ -1,16 +1,25 @@
 <script setup>
 import { ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 
+const { t, locale } = useI18n()
 const sidebarCollapsed = ref(false)
 
 const navItems = [
-  { path: '/', label: 'Dashboard', icon: '📊' },
-  { path: '/customers', label: 'Customers', icon: '🏢' },
-  { path: '/contacts', label: 'Contacts', icon: '👤' },
-  { path: '/deals', label: 'Deals', icon: '💰' },
-  { path: '/activities', label: 'Activities', icon: '📋' },
+  { path: '/', labelKey: 'nav.dashboard', icon: '📊' },
+  { path: '/customers', labelKey: 'nav.customers', icon: '🏢' },
+  { path: '/contacts', labelKey: 'nav.contacts', icon: '👤' },
+  { path: '/deals', labelKey: 'nav.deals', icon: '💰' },
+  { path: '/activities', labelKey: 'nav.activities', icon: '📋' },
 ]
+
+const locales = ['en', 'zh', 'zh-TW', 'ja', 'ko']
+const localeLabels = { en: 'English', zh: '简体中文', 'zh-TW': '繁體中文', ja: '日本語', ko: '한국어' }
+
+function changeLocale(e) {
+  locale.value = e.target.value
+  localStorage.setItem('crm-locale', e.target.value)
+}
 </script>
 
 <template>
@@ -32,9 +41,17 @@ const navItems = [
           :exact="item.path === '/'"
         >
           <span class="nav-icon">{{ item.icon }}</span>
-          <span v-if="!sidebarCollapsed" class="nav-label">{{ item.label }}</span>
+          <span v-if="!sidebarCollapsed" class="nav-label">{{ $t(item.labelKey) }}</span>
         </router-link>
       </nav>
+      <div class="sidebar-footer">
+        <div class="lang-select-wrapper">
+          <span class="nav-icon">🌐</span>
+          <select v-if="!sidebarCollapsed" class="lang-select" :value="locale" @change="changeLocale">
+            <option v-for="loc in locales" :key="loc" :value="loc">{{ localeLabels[loc] }}</option>
+          </select>
+        </div>
+      </div>
     </aside>
     <main class="main-content">
       <router-view />
@@ -131,5 +148,46 @@ const navItems = [
   background: #f1f5f9;
   padding: 24px;
   overflow-y: auto;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 8px;
+  border-top: 1px solid #334155;
+}
+
+.lang-select-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+}
+
+.lang-select {
+  flex: 1;
+  background: #334155;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+  appearance: auto;
+}
+
+.lang-select:hover {
+  border-color: #64748b;
+}
+
+.lang-select:focus {
+  border-color: #38bdf8;
+}
+
+.lang-select option {
+  background: #1e293b;
+  color: #e2e8f0;
 }
 </style>

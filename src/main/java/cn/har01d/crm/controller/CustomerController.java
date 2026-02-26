@@ -4,6 +4,7 @@ import cn.har01d.crm.entity.Customer;
 import cn.har01d.crm.repository.CustomerRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,11 +39,13 @@ public class CustomerController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public Customer create(@Valid @RequestBody Customer customer) {
         return repository.save(customer);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Customer> update(@PathVariable Long id, @Valid @RequestBody Customer customer) {
         return repository.findById(id).map(existing -> {
             existing.setName(customer.getName());
@@ -58,6 +61,7 @@ public class CustomerController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (repository.existsById(id)) {
             repository.deleteById(id);

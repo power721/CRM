@@ -4,6 +4,7 @@ import cn.har01d.crm.entity.Deal;
 import cn.har01d.crm.repository.DealRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,11 +39,13 @@ public class DealController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public Deal create(@Valid @RequestBody Deal deal) {
         return repository.save(deal);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Deal> update(@PathVariable Long id, @Valid @RequestBody Deal deal) {
         return repository.findById(id).map(existing -> {
             existing.setTitle(deal.getTitle());
@@ -56,6 +59,7 @@ public class DealController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (repository.existsById(id)) {
             repository.deleteById(id);

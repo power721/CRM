@@ -4,6 +4,7 @@ import cn.har01d.crm.entity.Contact;
 import cn.har01d.crm.repository.ContactRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,11 +39,13 @@ public class ContactController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public Contact create(@Valid @RequestBody Contact contact) {
         return repository.save(contact);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Contact> update(@PathVariable Long id, @Valid @RequestBody Contact contact) {
         return repository.findById(id).map(existing -> {
             existing.setName(contact.getName());
@@ -56,6 +59,7 @@ public class ContactController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (repository.existsById(id)) {
             repository.deleteById(id);

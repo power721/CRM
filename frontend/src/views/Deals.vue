@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import api from '../api.js'
+import auth from '../auth.js'
 
 const { t, locale } = useI18n()
 
@@ -43,7 +44,7 @@ onMounted(load)
   <div>
     <div class="page-header">
       <h2>{{ $t('deals.title') }}</h2>
-      <router-link to="/deals/new" class="btn btn-primary">{{ $t('deals.newDeal') }}</router-link>
+      <router-link v-if="auth.isManager()" to="/deals/new" class="btn btn-primary">{{ $t('deals.newDeal') }}</router-link>
     </div>
 
     <div class="card">
@@ -66,8 +67,8 @@ onMounted(load)
             <td>{{ d.customer?.name || '-' }}</td>
             <td>{{ d.expectedCloseDate || '-' }}</td>
             <td class="actions">
-              <router-link :to="`/deals/${d.id}/edit`" class="btn btn-secondary btn-sm">{{ $t('common.edit') }}</router-link>
-              <button class="btn btn-danger btn-sm" @click="remove(d.id)">{{ $t('common.delete') }}</button>
+              <router-link v-if="auth.isManager()" :to="`/deals/${d.id}/edit`" class="btn btn-secondary btn-sm">{{ $t('common.edit') }}</router-link>
+              <button v-if="auth.isAdmin()" class="btn btn-danger btn-sm" @click="remove(d.id)">{{ $t('common.delete') }}</button>
             </td>
           </tr>
         </tbody>

@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import auth from './auth.js'
+import Login from './views/Login.vue'
 import Dashboard from './views/Dashboard.vue'
 import Customers from './views/Customers.vue'
 import CustomerForm from './views/CustomerForm.vue'
@@ -8,8 +10,10 @@ import Deals from './views/Deals.vue'
 import DealForm from './views/DealForm.vue'
 import Activities from './views/Activities.vue'
 import ActivityForm from './views/ActivityForm.vue'
+import Users from './views/Users.vue'
 
 const routes = [
+  { path: '/login', name: 'Login', component: Login, meta: { public: true } },
   { path: '/', name: 'Dashboard', component: Dashboard },
   { path: '/customers', name: 'Customers', component: Customers },
   { path: '/customers/new', name: 'NewCustomer', component: CustomerForm },
@@ -23,11 +27,22 @@ const routes = [
   { path: '/activities', name: 'Activities', component: Activities },
   { path: '/activities/new', name: 'NewActivity', component: ActivityForm },
   { path: '/activities/:id/edit', name: 'EditActivity', component: ActivityForm },
+  { path: '/users', name: 'Users', component: Users, meta: { requiresAdmin: true } },
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+
+router.beforeEach((to, from, next) => {
+  if (to.meta.public) {
+    if (auth.isLoggedIn && to.name === 'Login') return next('/')
+    return next()
+  }
+  if (!auth.isLoggedIn) return next('/login')
+  if (to.meta.requiresAdmin && !auth.isAdmin()) return next('/')
+  next()
 })
 
 export default router

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import auth from './auth.js'
 
 const api = axios.create({
   baseURL: 'http://localhost:8080/api',
@@ -6,7 +7,31 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' }
 })
 
+api.interceptors.request.use(config => {
+  const token = auth.state.token
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+api.interceptors.response.use(
+  response => response,
+  error => {
+    if (error.response?.status === 401) {
+      auth.logout()
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  }
+)
+
 export default {
+  // Auth
+  login(data) { return api.post('/auth/login', data) },
+  register(data) { return api.post('/auth/register', data) },
+  getMe() { return api.get('/auth/me') },
+
   // Dashboard
   getDashboard() { return api.get('/dashboard') },
 
@@ -37,4 +62,12 @@ export default {
   createActivity(data) { return api.post('/activities', data) },
   updateActivity(id, data) { return api.put(`/activities/${id}`, data) },
   deleteActivity(id) { return api.delete(`/activities/${id}`) },
+
+  // Users (admin)
+  getUsers() { return api.get('/users') },
+  getUser(id) { return api.get(`/users/${id}`) },
+  createUser(data) { return api.post('/users', data) },
+  updateUser(id, data) { return api.put(`/users/${id}`, data) },
+  deleteUser(id) { return api.delete(`/users/${id}`) },
+  getRoles() { return api.get('/users/roles') },
 }

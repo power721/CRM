@@ -3,11 +3,14 @@ package cn.har01d.crm.config;
 import cn.har01d.crm.entity.*;
 import cn.har01d.crm.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -16,19 +19,29 @@ public class DataInitializer implements CommandLineRunner {
     private final ContactRepository contactRepository;
     private final DealRepository dealRepository;
     private final ActivityRepository activityRepository;
+    private final RoleRepository roleRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(CustomerRepository customerRepository,
                            ContactRepository contactRepository,
                            DealRepository dealRepository,
-                           ActivityRepository activityRepository) {
+                           ActivityRepository activityRepository,
+                           RoleRepository roleRepository,
+                           UserRepository userRepository,
+                           PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
         this.contactRepository = contactRepository;
         this.dealRepository = dealRepository;
         this.activityRepository = activityRepository;
+        this.roleRepository = roleRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public void run(String... args) {
+        initRolesAndUsers();
         if (customerRepository.count() > 0) return;
 
         Customer c1 = new Customer();
@@ -174,5 +187,44 @@ public class DataInitializer implements CommandLineRunner {
         a5.setDescription("Completed onboarding for new platform");
         a5.setCompleted(true);
         activityRepository.save(a5);
+    }
+
+    private void initRolesAndUsers() {
+        Role adminRole = roleRepository.findByName(Role.RoleName.ROLE_ADMIN)
+                .orElseGet(() -> roleRepository.save(new Role(Role.RoleName.ROLE_ADMIN)));
+        Role managerRole = roleRepository.findByName(Role.RoleName.ROLE_MANAGER)
+                .orElseGet(() -> roleRepository.save(new Role(Role.RoleName.ROLE_MANAGER)));
+        Role userRole = roleRepository.findByName(Role.RoleName.ROLE_USER)
+                .orElseGet(() -> roleRepository.save(new Role(Role.RoleName.ROLE_USER)));
+
+        if (!userRepository.existsByUsername("admin")) {
+            User admin = new User();
+            admin.setUsername("admin");
+            admin.setPassword(passwordEncoder.encode("admin123"));
+            admin.setDisplayName("Administrator");
+            admin.setEmail("admin@crm.com");
+            admin.setRoles(new HashSet<>(Set.of(adminRole, managerRole, userRole)));
+            userRepository.save(admin);
+        }
+
+        if (!userRepository.existsByUsername("manager")) {
+            User manager = new User();
+            manager.setUsername("manager");
+            manager.setPassword(passwordEncoder.encode("manager123"));
+            manager.setDisplayName("Manager");
+            manager.setEmail("manager@crm.com");
+            manager.setRoles(new HashSet<>(Set.of(managerRole, userRole)));
+            userRepository.save(manager);
+        }
+
+        if (!userRepository.existsByUsername("user")) {
+            User user = new User();
+            user.setUsername("user");
+            user.setPassword(passwordEncoder.encode("user123"));
+            user.setDisplayName("User");
+            user.setEmail("user@crm.com");
+            user.setRoles(new HashSet<>(Set.of(userRole)));
+            userRepository.save(user);
+        }
     }
 }

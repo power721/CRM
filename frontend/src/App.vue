@@ -1,9 +1,15 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter, useRoute } from 'vue-router'
+import auth from './auth.js'
 
 const { t, locale } = useI18n()
+const router = useRouter()
+const route = useRoute()
 const sidebarCollapsed = ref(false)
+
+const isLoginPage = computed(() => route.path === '/login')
 
 const navItems = [
   { path: '/', labelKey: 'nav.dashboard', icon: '📊' },
@@ -20,10 +26,18 @@ function changeLocale(e) {
   locale.value = e.target.value
   localStorage.setItem('crm-locale', e.target.value)
 }
+
+function logout() {
+  auth.logout()
+  router.push('/login')
+}
 </script>
 
 <template>
-  <div class="app-layout">
+  <div v-if="isLoginPage">
+    <router-view />
+  </div>
+  <div v-else class="app-layout">
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed }">
       <div class="sidebar-header">
         <h1 v-if="!sidebarCollapsed">CRM</h1>
@@ -43,6 +57,15 @@ function changeLocale(e) {
           <span class="nav-icon">{{ item.icon }}</span>
           <span v-if="!sidebarCollapsed" class="nav-label">{{ $t(item.labelKey) }}</span>
         </router-link>
+        <router-link
+          v-if="auth.isAdmin()"
+          to="/users"
+          class="nav-item"
+          active-class="active"
+        >
+          <span class="nav-icon">👥</span>
+          <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.users') }}</span>
+        </router-link>
       </nav>
       <div class="sidebar-footer">
         <div class="lang-select-wrapper">
@@ -51,6 +74,14 @@ function changeLocale(e) {
             <option v-for="loc in locales" :key="loc" :value="loc">{{ localeLabels[loc] }}</option>
           </select>
         </div>
+        <div v-if="auth.isLoggedIn" class="user-info">
+          <span class="nav-icon">👤</span>
+          <span v-if="!sidebarCollapsed" class="nav-label user-name">{{ auth.user?.displayName }}</span>
+        </div>
+        <button v-if="auth.isLoggedIn" class="logout-btn" @click="logout">
+          <span class="nav-icon">🚪</span>
+          <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('auth.logout') }}</span>
+        </button>
       </div>
     </aside>
     <main class="main-content">
@@ -154,6 +185,42 @@ function changeLocale(e) {
   margin-top: auto;
   padding: 8px;
   border-top: 1px solid #334155;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.user-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: none;
+  border: none;
+  color: #f87171;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+.logout-btn:hover {
+  background: #334155;
+  color: #fca5a5;
 }
 
 .lang-select-wrapper {

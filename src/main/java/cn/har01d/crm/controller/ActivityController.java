@@ -4,6 +4,7 @@ import cn.har01d.crm.entity.Activity;
 import cn.har01d.crm.repository.ActivityRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -44,11 +45,13 @@ public class ActivityController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public Activity create(@Valid @RequestBody Activity activity) {
         return repository.save(activity);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Activity> update(@PathVariable Long id, @Valid @RequestBody Activity activity) {
         return repository.findById(id).map(existing -> {
             existing.setSubject(activity.getSubject());
@@ -62,6 +65,7 @@ public class ActivityController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (repository.existsById(id)) {
             repository.deleteById(id);

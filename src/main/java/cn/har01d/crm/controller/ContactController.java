@@ -1,7 +1,10 @@
 package cn.har01d.crm.controller;
 
+import cn.har01d.crm.dto.ContactDTO;
 import cn.har01d.crm.entity.Contact;
 import cn.har01d.crm.repository.ContactRepository;
+import cn.har01d.crm.repository.CustomerRepository;
+import cn.har01d.crm.vo.ContactVO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,47 +17,64 @@ import java.util.List;
 public class ContactController {
 
     private final ContactRepository repository;
+    private final CustomerRepository customerRepository;
 
-    public ContactController(ContactRepository repository) {
+    public ContactController(ContactRepository repository, CustomerRepository customerRepository) {
         this.repository = repository;
+        this.customerRepository = customerRepository;
     }
 
     @GetMapping
-    public List<Contact> list(@RequestParam(required = false) Long customerId,
-                              @RequestParam(required = false) String search) {
+    public List<ContactVO> list(@RequestParam(required = false) Long customerId,
+                                @RequestParam(required = false) String search) {
+        List<Contact> contacts;
         if (customerId != null) {
-            return repository.findByCustomerId(customerId);
+            contacts = repository.findByCustomerId(customerId);
+        } else if (search != null && !search.isBlank()) {
+            contacts = repository.findByNameContainingIgnoreCase(search);
+        } else {
+            contacts = repository.findAll();
         }
-        if (search != null && !search.isBlank()) {
-            return repository.findByNameContainingIgnoreCase(search);
-        }
-        return repository.findAll();
+        return contacts.stream().map(ContactVO::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Contact> get(@PathVariable Long id) {
+    public ResponseEntity<ContactVO> get(@PathVariable Long id) {
         return repository.findById(id)
-                .map(ResponseEntity::ok)
+                .map(c -> ResponseEntity.ok(ContactVO.from(c)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public Contact create(@Valid @RequestBody Contact contact) {
-        return repository.save(contact);
+    public ContactVO create(@Valid @RequestBody ContactDTO dto) {
+        Contact contact = new Contact();
+        contact.setName(dto.name());
+        contact.setEmail(dto.email());
+        contact.setPhone(dto.phone());
+        contact.setPosition(dto.position());
+        if (dto.customerId() != null) {
+            customerRepository.findById(dto.customerId()).ifPresent(contact::setCustomer);
+        }
+        contact.setNotes(dto.notes());
+        return ContactVO.from(repository.save(contact));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<Contact> update(@PathVariable Long id, @Valid @RequestBody Contact contact) {
+    public ResponseEntity<ContactVO> update(@PathVariable Long id, @Valid @RequestBody ContactDTO dto) {
         return repository.findById(id).map(existing -> {
-            existing.setName(contact.getName());
-            existing.setEmail(contact.getEmail());
-            existing.setPhone(contact.getPhone());
-            existing.setPosition(contact.getPosition());
-            existing.setCustomer(contact.getCustomer());
-            existing.setNotes(contact.getNotes());
-            return ResponseEntity.ok(repository.save(existing));
+            existing.setName(dto.name());
+            existing.setEmail(dto.email());
+            existing.setPhone(dto.phone());
+            existing.setPosition(dto.position());
+            if (dto.customerId() != null) {
+                customerRepository.findById(dto.customerId()).ifPresent(existing::setCustomer);
+            } else {
+                existing.setCustomer(null);
+            }
+            existing.setNotes(dto.notes());
+            return ResponseEntity.ok(ContactVO.from(repository.save(existing)));
         }).orElse(ResponseEntity.notFound().build());
     }
 

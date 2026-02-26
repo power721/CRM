@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import api from '../api.js'
+import AttachmentPanel from '../components/AttachmentPanel.vue'
 
 const { t } = useI18n()
 
@@ -107,6 +108,8 @@ async function save() {
           <router-link to="/customers" class="btn btn-secondary">{{ $t('common.cancel') }}</router-link>
         </div>
       </form>
+
+      <AttachmentPanel entityType="customer" :entityId="route.params.id" />
     </div>
   </div>
 </template>

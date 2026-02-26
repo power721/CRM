@@ -1,9 +1,11 @@
 package cn.har01d.crm.controller;
 
+import cn.har01d.crm.dto.UserDTO;
 import cn.har01d.crm.entity.Role;
 import cn.har01d.crm.entity.User;
 import cn.har01d.crm.repository.RoleRepository;
 import cn.har01d.crm.repository.UserRepository;
+import cn.har01d.crm.vo.UserVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,47 +30,47 @@ public class UserController {
     }
 
     @GetMapping
-    public List<Map<String, Object>> list() {
-        return userRepository.findAll().stream().map(this::toDto).collect(Collectors.toList());
+    public List<UserVO> list() {
+        return userRepository.findAll().stream().map(UserVO::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> get(@PathVariable Long id) {
+    public ResponseEntity<UserVO> get(@PathVariable Long id) {
         return userRepository.findById(id)
-                .map(u -> ResponseEntity.ok(toDto(u)))
+                .map(u -> ResponseEntity.ok(UserVO.from(u)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<?> create(@RequestBody CreateUserRequest req) {
-        if (userRepository.existsByUsername(req.username)) {
+    public ResponseEntity<?> create(@RequestBody UserDTO dto) {
+        if (userRepository.existsByUsername(dto.username())) {
             return ResponseEntity.badRequest().body(Map.of("error", "Username already exists"));
         }
         User user = new User();
-        user.setUsername(req.username);
-        user.setPassword(passwordEncoder.encode(req.password));
-        user.setDisplayName(req.displayName != null ? req.displayName : req.username);
-        user.setEmail(req.email);
-        user.setEnabled(req.enabled);
-        user.setRoles(resolveRoles(req.roles));
+        user.setUsername(dto.username());
+        user.setPassword(passwordEncoder.encode(dto.password()));
+        user.setDisplayName(dto.displayName() != null ? dto.displayName() : dto.username());
+        user.setEmail(dto.email());
+        user.setEnabled(dto.enabled());
+        user.setRoles(resolveRoles(dto.roles()));
         userRepository.save(user);
-        return ResponseEntity.ok(toDto(user));
+        return ResponseEntity.ok(UserVO.from(user));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody UpdateUserRequest req) {
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody UserDTO dto) {
         return userRepository.findById(id).map(user -> {
-            if (req.displayName != null) user.setDisplayName(req.displayName);
-            if (req.email != null) user.setEmail(req.email);
-            if (req.enabled != null) user.setEnabled(req.enabled);
-            if (req.password != null && !req.password.isBlank()) {
-                user.setPassword(passwordEncoder.encode(req.password));
+            if (dto.displayName() != null) user.setDisplayName(dto.displayName());
+            if (dto.email() != null) user.setEmail(dto.email());
+            user.setEnabled(dto.enabled());
+            if (dto.password() != null && !dto.password().isBlank()) {
+                user.setPassword(passwordEncoder.encode(dto.password()));
             }
-            if (req.roles != null) {
-                user.setRoles(resolveRoles(req.roles));
+            if (dto.roles() != null) {
+                user.setRoles(resolveRoles(dto.roles()));
             }
             userRepository.save(user);
-            return ResponseEntity.ok(toDto(user));
+            return ResponseEntity.ok(UserVO.from(user));
         }).orElse(ResponseEntity.notFound().build());
     }
 
@@ -86,7 +88,7 @@ public class UserController {
         return roleRepository.findAll().stream().map(r -> r.getName().name()).collect(Collectors.toList());
     }
 
-    private Set<Role> resolveRoles(List<String> roleNames) {
+    private Set<Role> resolveRoles(Set<String> roleNames) {
         if (roleNames == null || roleNames.isEmpty()) {
             return new HashSet<>(Set.of(roleRepository.findByName(Role.RoleName.ROLE_USER).orElseThrow()));
         }
@@ -100,35 +102,5 @@ public class UserController {
         return roles.isEmpty()
                 ? new HashSet<>(Set.of(roleRepository.findByName(Role.RoleName.ROLE_USER).orElseThrow()))
                 : roles;
-    }
-
-    private Map<String, Object> toDto(User user) {
-        Map<String, Object> map = new LinkedHashMap<>();
-        map.put("id", user.getId());
-        map.put("username", user.getUsername());
-        map.put("displayName", user.getDisplayName());
-        map.put("email", user.getEmail());
-        map.put("enabled", user.isEnabled());
-        map.put("roles", user.getRoles().stream().map(r -> r.getName().name()).collect(Collectors.toList()));
-        map.put("createdAt", user.getCreatedAt());
-        map.put("updatedAt", user.getUpdatedAt());
-        return map;
-    }
-
-    public static class CreateUserRequest {
-        public String username;
-        public String password;
-        public String displayName;
-        public String email;
-        public boolean enabled = true;
-        public List<String> roles;
-    }
-
-    public static class UpdateUserRequest {
-        public String password;
-        public String displayName;
-        public String email;
-        public Boolean enabled;
-        public List<String> roles;
     }
 }

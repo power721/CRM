@@ -16,7 +16,7 @@ const form = ref({
   email: '',
   phone: '',
   position: '',
-  customer: null,
+  customerId: null,
   notes: ''
 })
 
@@ -31,7 +31,8 @@ onMounted(async () => {
   if (isEdit.value) {
     try {
       const res = await api.getContact(route.params.id)
-      form.value = res.data
+      const d = res.data
+      form.value = { name: d.name, email: d.email, phone: d.phone, position: d.position, customerId: d.customer?.id || null, notes: d.notes }
     } catch (e) {
       console.error('Failed to load contact', e)
     }
@@ -39,7 +40,7 @@ onMounted(async () => {
 })
 
 function setCustomer(id) {
-  form.value.customer = id ? customers.value.find(c => c.id === Number(id)) : null
+  form.value.customerId = id ? Number(id) : null
 }
 
 async function save() {
@@ -89,7 +90,7 @@ async function save() {
 
         <div class="form-group">
           <label>{{ $t('common.customer') }}</label>
-          <select class="form-control" :value="form.customer?.id" @change="setCustomer($event.target.value)">
+          <select class="form-control" :value="form.customerId" @change="setCustomer($event.target.value)">
             <option value="">{{ $t('common.selectCustomer') }}</option>
             <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
           </select>

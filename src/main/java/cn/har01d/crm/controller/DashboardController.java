@@ -1,12 +1,12 @@
 package cn.har01d.crm.controller;
 
-import cn.har01d.crm.entity.Activity;
 import cn.har01d.crm.entity.Customer;
 import cn.har01d.crm.entity.Deal;
 import cn.har01d.crm.repository.ActivityRepository;
 import cn.har01d.crm.repository.CustomerRepository;
 import cn.har01d.crm.repository.ContactRepository;
 import cn.har01d.crm.repository.DealRepository;
+import cn.har01d.crm.vo.ActivityVO;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -45,7 +45,7 @@ public class DashboardController {
         data.put("wonDeals", dealRepository.countByStage(Deal.DealStage.CLOSED_WON));
         data.put("totalRevenue", dealRepository.totalWonAmount());
         data.put("pipelineValue", dealRepository.totalPipelineAmount());
-        data.put("recentActivities", activityRepository.findTop10ByOrderByCreatedAtDesc());
+        data.put("recentActivities", activityRepository.findTop10ByOrderByCreatedAtDesc().stream().map(ActivityVO::from).toList());
         data.put("pendingActivities", activityRepository.findByCompletedFalseOrderByDueDateAsc().size());
         data.put("customersByStatus", Map.of(
                 "LEAD", customerRepository.countByStatus(Customer.CustomerStatus.LEAD),

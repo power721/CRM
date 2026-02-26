@@ -59,6 +59,14 @@ export default {
       EXPIRED: '期限切れ',
     },
   },
+  attachments: {
+    title: '添付ファイル',
+    upload: 'アップロード',
+    uploading: 'アップロード中...',
+    download: 'ダウンロード',
+    noAttachments: '添付ファイルなし',
+    saveFirst: '添付ファイルをアップロードするには先に保存してください',
+  },
   notifications: {
     title: '通知',
     all: 'すべて',

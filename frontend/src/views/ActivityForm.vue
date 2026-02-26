@@ -16,7 +16,7 @@ const types = ['CALL', 'EMAIL', 'MEETING', 'NOTE', 'TASK']
 const form = ref({
   subject: '',
   type: 'NOTE',
-  customer: null,
+  customerId: null,
   description: '',
   dueDate: '',
   completed: false
@@ -33,7 +33,8 @@ onMounted(async () => {
   if (isEdit.value) {
     try {
       const res = await api.getActivity(route.params.id)
-      form.value = res.data
+      const d = res.data
+      form.value = { subject: d.subject, type: d.type, customerId: d.customer?.id || null, description: d.description || '', dueDate: d.dueDate || '', completed: d.completed }
     } catch (e) {
       console.error('Failed to load activity', e)
     }
@@ -41,7 +42,7 @@ onMounted(async () => {
 })
 
 function setCustomer(id) {
-  form.value.customer = id ? customers.value.find(c => c.id === Number(id)) : null
+  form.value.customerId = id ? Number(id) : null
 }
 
 async function save() {
@@ -83,7 +84,7 @@ async function save() {
         <div class="form-row">
           <div class="form-group">
             <label>{{ $t('common.customer') }}</label>
-            <select class="form-control" :value="form.customer?.id" @change="setCustomer($event.target.value)">
+            <select class="form-control" :value="form.customerId" @change="setCustomer($event.target.value)">
               <option value="">{{ $t('common.selectCustomer') }}</option>
               <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>

@@ -59,6 +59,14 @@ export default {
       EXPIRED: '만료됨',
     },
   },
+  attachments: {
+    title: '첨부파일',
+    upload: '업로드',
+    uploading: '업로드 중...',
+    download: '다운로드',
+    noAttachments: '첨부파일 없음',
+    saveFirst: '첨부파일을 업로드하려면 먼저 저장하세요',
+  },
   notifications: {
     title: '알림',
     all: '전체',

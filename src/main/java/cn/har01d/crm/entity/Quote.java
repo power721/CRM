@@ -32,7 +32,7 @@ public class Quote {
     private LocalDate validUntil;
 
     @JsonManagedReference
-    @OneToMany(mappedBy = "quote", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "quote", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<QuoteItem> items = new ArrayList<>();
 
     @Column(precision = 12, scale = 2)

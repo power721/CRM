@@ -1,7 +1,9 @@
 package cn.har01d.crm.controller;
 
+import cn.har01d.crm.dto.ProductDTO;
 import cn.har01d.crm.entity.Product;
 import cn.har01d.crm.repository.ProductRepository;
+import cn.har01d.crm.vo.ProductVO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,45 +22,53 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<Product> list(@RequestParam(required = false) String search,
-                              @RequestParam(required = false) String category,
-                              @RequestParam(required = false) Boolean activeOnly) {
+    public List<ProductVO> list(@RequestParam(required = false) String search,
+                                @RequestParam(required = false) String category,
+                                @RequestParam(required = false) Boolean activeOnly) {
+        List<Product> products;
         if (search != null && !search.isBlank()) {
-            return repository.findByNameContainingIgnoreCase(search);
+            products = repository.findByNameContainingIgnoreCase(search);
+        } else if (category != null && !category.isBlank()) {
+            products = repository.findByCategory(category);
+        } else if (Boolean.TRUE.equals(activeOnly)) {
+            products = repository.findByActiveTrue();
+        } else {
+            products = repository.findAll();
         }
-        if (category != null && !category.isBlank()) {
-            return repository.findByCategory(category);
-        }
-        if (Boolean.TRUE.equals(activeOnly)) {
-            return repository.findByActiveTrue();
-        }
-        return repository.findAll();
+        return products.stream().map(ProductVO::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> get(@PathVariable Long id) {
+    public ResponseEntity<ProductVO> get(@PathVariable Long id) {
         return repository.findById(id)
-                .map(ResponseEntity::ok)
+                .map(p -> ResponseEntity.ok(ProductVO.from(p)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public Product create(@Valid @RequestBody Product product) {
-        return repository.save(product);
+    public ProductVO create(@Valid @RequestBody ProductDTO dto) {
+        Product product = new Product();
+        product.setName(dto.name());
+        product.setDescription(dto.description());
+        product.setPrice(dto.price());
+        product.setCategory(dto.category());
+        product.setSku(dto.sku());
+        product.setActive(dto.active());
+        return ProductVO.from(repository.save(product));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<Product> update(@PathVariable Long id, @Valid @RequestBody Product product) {
+    public ResponseEntity<ProductVO> update(@PathVariable Long id, @Valid @RequestBody ProductDTO dto) {
         return repository.findById(id).map(existing -> {
-            existing.setName(product.getName());
-            existing.setDescription(product.getDescription());
-            existing.setPrice(product.getPrice());
-            existing.setCategory(product.getCategory());
-            existing.setSku(product.getSku());
-            existing.setActive(product.isActive());
-            return ResponseEntity.ok(repository.save(existing));
+            existing.setName(dto.name());
+            existing.setDescription(dto.description());
+            existing.setPrice(dto.price());
+            existing.setCategory(dto.category());
+            existing.setSku(dto.sku());
+            existing.setActive(dto.active());
+            return ResponseEntity.ok(ProductVO.from(repository.save(existing)));
         }).orElse(ResponseEntity.notFound().build());
     }
 

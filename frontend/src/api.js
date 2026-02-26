@@ -2,7 +2,7 @@ import axios from 'axios'
 import auth from './auth.js'
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: '/api',
   timeout: 10000,
   headers: { 'Content-Type': 'application/json' }
 })
@@ -85,6 +85,18 @@ export default {
   updateQuote(id, data) { return api.put(`/quotes/${id}`, data) },
   updateQuoteStatus(id, data) { return api.put(`/quotes/${id}/status`, data) },
   deleteQuote(id) { return api.delete(`/quotes/${id}`) },
+
+  // Attachments
+  getAttachments(entityType, entityId) { return api.get('/attachments', { params: { entityType, entityId } }) },
+  uploadAttachment(file, entityType, entityId) {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('entityType', entityType)
+    formData.append('entityId', entityId)
+    return api.post('/attachments', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
+  },
+  downloadAttachment(id) { return api.get(`/attachments/${id}/download`, { responseType: 'blob' }) },
+  deleteAttachment(id) { return api.delete(`/attachments/${id}`) },
 
   // Notifications
   getNotifications(unreadOnly = false) { return api.get('/notifications', { params: { unreadOnly } }) },

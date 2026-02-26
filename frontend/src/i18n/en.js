@@ -59,6 +59,14 @@ export default {
       EXPIRED: 'Expired',
     },
   },
+  attachments: {
+    title: 'Attachments',
+    upload: 'Upload',
+    uploading: 'Uploading...',
+    download: 'Download',
+    noAttachments: 'No attachments',
+    saveFirst: 'Save first to upload attachments',
+  },
   notifications: {
     title: 'Notifications',
     all: 'All',

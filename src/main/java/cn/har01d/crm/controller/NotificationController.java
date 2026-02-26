@@ -1,17 +1,17 @@
 package cn.har01d.crm.controller;
 
-import cn.har01d.crm.entity.Notification;
 import cn.har01d.crm.entity.User;
 import cn.har01d.crm.repository.UserRepository;
 import cn.har01d.crm.service.NotificationService;
+import cn.har01d.crm.vo.NotificationVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/notifications")
@@ -26,12 +26,12 @@ public class NotificationController {
     }
 
     @GetMapping
-    public List<Map<String, Object>> list(@RequestParam(defaultValue = "false") boolean unreadOnly) {
+    public List<NotificationVO> list(@RequestParam(defaultValue = "false") boolean unreadOnly) {
         User user = getCurrentUser();
-        List<Notification> notifications = unreadOnly
+        return (unreadOnly
                 ? notificationService.getUnreadForUser(user)
-                : notificationService.getForUser(user);
-        return notifications.stream().map(this::toDto).collect(Collectors.toList());
+                : notificationService.getForUser(user)
+        ).stream().map(NotificationVO::from).toList();
     }
 
     @GetMapping("/count")
@@ -62,17 +62,5 @@ public class NotificationController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = ((UserDetails) auth.getPrincipal()).getUsername();
         return userRepository.findByUsername(username).orElseThrow();
-    }
-
-    private Map<String, Object> toDto(Notification n) {
-        Map<String, Object> map = new LinkedHashMap<>();
-        map.put("id", n.getId());
-        map.put("type", n.getType());
-        map.put("title", n.getTitle());
-        map.put("message", n.getMessage());
-        map.put("link", n.getLink());
-        map.put("read", n.isRead());
-        map.put("createdAt", n.getCreatedAt());
-        return map;
     }
 }

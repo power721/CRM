@@ -3,6 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import api from '../api.js'
+import AttachmentPanel from '../components/AttachmentPanel.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -13,7 +14,7 @@ const isEdit = computed(() => !!id)
 const customers = ref([])
 const products = ref([])
 const form = ref({
-  customer: null,
+  customerId: null,
   status: 'DRAFT',
   notes: '',
   validUntil: '',
@@ -50,13 +51,13 @@ onMounted(async () => {
     try {
       const res = await api.getQuote(id)
       const q = res.data
-      form.value.customer = q.customer
+      form.value.customerId = q.customer?.id || null
       form.value.status = q.status
       form.value.notes = q.notes || ''
       form.value.validUntil = q.validUntil || ''
       form.value.discountPercent = q.discountPercent || 0
       form.value.items = (q.items || []).map(item => ({
-        productId: item.product?.id || null,
+        productId: item.productId || null,
         productName: item.productName || '',
         unitPrice: item.unitPrice || 0,
         quantity: item.quantity || 1,
@@ -87,7 +88,7 @@ function onProductSelect(item, productId) {
 async function save() {
   try {
     const payload = {
-      customer: form.value.customer,
+      customerId: form.value.customerId,
       status: form.value.status,
       notes: form.value.notes,
       validUntil: form.value.validUntil || null,
@@ -122,9 +123,9 @@ async function save() {
         <div class="form-row">
           <div class="form-group">
             <label>{{ $t('common.customer') }} *</label>
-            <select v-model="form.customer" class="form-control" required>
+            <select v-model="form.customerId" class="form-control" required>
               <option :value="null" disabled>{{ $t('common.selectCustomer') }}</option>
-              <option v-for="c in customers" :key="c.id" :value="c">{{ c.name }}</option>
+              <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
           </div>
           <div class="form-group">
@@ -198,6 +199,8 @@ async function save() {
           <router-link to="/quotes" class="btn btn-secondary">{{ $t('common.cancel') }}</router-link>
         </div>
       </form>
+
+      <AttachmentPanel entityType="quote" :entityId="id" />
     </div>
   </div>
 </template>

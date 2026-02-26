@@ -1,9 +1,12 @@
 package cn.har01d.crm.controller;
 
+import cn.har01d.crm.dto.ActivityDTO;
 import cn.har01d.crm.entity.Activity;
 import cn.har01d.crm.entity.Notification;
 import cn.har01d.crm.repository.ActivityRepository;
+import cn.har01d.crm.repository.CustomerRepository;
 import cn.har01d.crm.service.NotificationService;
+import cn.har01d.crm.vo.ActivityVO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,63 +19,81 @@ import java.util.List;
 public class ActivityController {
 
     private final ActivityRepository repository;
+    private final CustomerRepository customerRepository;
     private final NotificationService notificationService;
 
-    public ActivityController(ActivityRepository repository, NotificationService notificationService) {
+    public ActivityController(ActivityRepository repository, CustomerRepository customerRepository, NotificationService notificationService) {
         this.repository = repository;
+        this.customerRepository = customerRepository;
         this.notificationService = notificationService;
     }
 
     @GetMapping
-    public List<Activity> list(@RequestParam(required = false) Long customerId) {
+    public List<ActivityVO> list(@RequestParam(required = false) Long customerId) {
+        List<Activity> activities;
         if (customerId != null) {
-            return repository.findByCustomerId(customerId);
+            activities = repository.findByCustomerId(customerId);
+        } else {
+            activities = repository.findAll();
         }
-        return repository.findAll();
+        return activities.stream().map(ActivityVO::from).toList();
     }
 
     @GetMapping("/recent")
-    public List<Activity> recent() {
-        return repository.findTop10ByOrderByCreatedAtDesc();
+    public List<ActivityVO> recent() {
+        return repository.findTop10ByOrderByCreatedAtDesc().stream().map(ActivityVO::from).toList();
     }
 
     @GetMapping("/pending")
-    public List<Activity> pending() {
-        return repository.findByCompletedFalseOrderByDueDateAsc();
+    public List<ActivityVO> pending() {
+        return repository.findByCompletedFalseOrderByDueDateAsc().stream().map(ActivityVO::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Activity> get(@PathVariable Long id) {
+    public ResponseEntity<ActivityVO> get(@PathVariable Long id) {
         return repository.findById(id)
-                .map(ResponseEntity::ok)
+                .map(a -> ResponseEntity.ok(ActivityVO.from(a)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public Activity create(@Valid @RequestBody Activity activity) {
-        return repository.save(activity);
+    public ActivityVO create(@Valid @RequestBody ActivityDTO dto) {
+        Activity activity = new Activity();
+        activity.setSubject(dto.subject());
+        activity.setType(dto.type() != null ? dto.type() : Activity.ActivityType.NOTE);
+        if (dto.customerId() != null) {
+            customerRepository.findById(dto.customerId()).ifPresent(activity::setCustomer);
+        }
+        activity.setDescription(dto.description());
+        activity.setDueDate(dto.dueDate());
+        activity.setCompleted(dto.completed());
+        return ActivityVO.from(repository.save(activity));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<Activity> update(@PathVariable Long id, @Valid @RequestBody Activity activity) {
+    public ResponseEntity<ActivityVO> update(@PathVariable Long id, @Valid @RequestBody ActivityDTO dto) {
         return repository.findById(id).map(existing -> {
             boolean wasCompleted = existing.isCompleted();
-            existing.setSubject(activity.getSubject());
-            existing.setType(activity.getType());
-            existing.setCustomer(activity.getCustomer());
-            existing.setDescription(activity.getDescription());
-            existing.setDueDate(activity.getDueDate());
-            existing.setCompleted(activity.isCompleted());
+            existing.setSubject(dto.subject());
+            existing.setType(dto.type() != null ? dto.type() : existing.getType());
+            if (dto.customerId() != null) {
+                customerRepository.findById(dto.customerId()).ifPresent(existing::setCustomer);
+            } else {
+                existing.setCustomer(null);
+            }
+            existing.setDescription(dto.description());
+            existing.setDueDate(dto.dueDate());
+            existing.setCompleted(dto.completed());
             Activity saved = repository.save(existing);
-            if (!wasCompleted && activity.isCompleted()) {
+            if (!wasCompleted && dto.completed()) {
                 notificationService.notifyAllManagers(Notification.NotificationType.ACTIVITY_COMPLETED,
                         "Activity Completed: " + saved.getSubject(),
                         "Activity '" + saved.getSubject() + "' has been completed.",
                         "/activities");
             }
-            return ResponseEntity.ok(saved);
+            return ResponseEntity.ok(ActivityVO.from(saved));
         }).orElse(ResponseEntity.notFound().build());
     }
 

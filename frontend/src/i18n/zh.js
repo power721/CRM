@@ -59,6 +59,14 @@ export default {
       EXPIRED: '已过期',
     },
   },
+  attachments: {
+    title: '附件',
+    upload: '上传',
+    uploading: '上传中...',
+    download: '下载',
+    noAttachments: '暂无附件',
+    saveFirst: '请先保存后再上传附件',
+  },
   notifications: {
     title: '通知',
     all: '全部',

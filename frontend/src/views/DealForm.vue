@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import api from '../api.js'
+import AttachmentPanel from '../components/AttachmentPanel.vue'
 
 const { t } = useI18n()
 
@@ -17,7 +18,7 @@ const form = ref({
   title: '',
   amount: null,
   stage: 'QUALIFICATION',
-  customer: null,
+  customerId: null,
   expectedCloseDate: '',
   description: ''
 })
@@ -33,7 +34,8 @@ onMounted(async () => {
   if (isEdit.value) {
     try {
       const res = await api.getDeal(route.params.id)
-      form.value = res.data
+      const d = res.data
+      form.value = { title: d.title, amount: d.amount, stage: d.stage, customerId: d.customer?.id || null, expectedCloseDate: d.expectedCloseDate || '', description: d.description || '' }
     } catch (e) {
       console.error('Failed to load deal', e)
     }
@@ -41,7 +43,7 @@ onMounted(async () => {
 })
 
 function setCustomer(id) {
-  form.value.customer = id ? customers.value.find(c => c.id === Number(id)) : null
+  form.value.customerId = id ? Number(id) : null
 }
 
 async function save() {
@@ -87,7 +89,7 @@ async function save() {
           </div>
           <div class="form-group">
             <label>{{ $t('common.customer') }}</label>
-            <select class="form-control" :value="form.customer?.id" @change="setCustomer($event.target.value)">
+            <select class="form-control" :value="form.customerId" @change="setCustomer($event.target.value)">
               <option value="">{{ $t('common.selectCustomer') }}</option>
               <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
@@ -109,6 +111,8 @@ async function save() {
           <router-link to="/deals" class="btn btn-secondary">{{ $t('common.cancel') }}</router-link>
         </div>
       </form>
+
+      <AttachmentPanel entityType="deal" :entityId="route.params.id" />
     </div>
   </div>
 </template>

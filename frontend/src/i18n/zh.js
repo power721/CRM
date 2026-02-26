@@ -378,4 +378,10 @@ export default {
     removeTag: '移除标签',
     manageTags: '管理标签',
   },
+  comments: {
+    title: '评论',
+    placeholder: '写一条评论...',
+    add: '发布',
+    noComments: '暂无评论',
+  },
 }

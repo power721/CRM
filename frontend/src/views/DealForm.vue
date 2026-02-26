@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import api from '../api.js'
 import AttachmentPanel from '../components/AttachmentPanel.vue'
+import CommentSection from '../components/CommentSection.vue'
 
 const { t } = useI18n()
 
@@ -113,6 +114,7 @@ async function save() {
       </form>
 
       <AttachmentPanel entityType="deal" :entityId="route.params.id" />
+      <CommentSection entityType="deal" :entityId="route.params.id" />
     </div>
   </div>
 </template>

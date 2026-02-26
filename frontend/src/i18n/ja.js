@@ -378,4 +378,10 @@ export default {
     removeTag: 'タグ削除',
     manageTags: 'タグ管理',
   },
+  comments: {
+    title: 'コメント',
+    placeholder: 'コメントを入力...',
+    add: '投稿',
+    noComments: 'コメントがありません',
+  },
 }

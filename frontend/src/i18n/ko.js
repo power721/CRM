@@ -378,4 +378,10 @@ export default {
     removeTag: '태그 제거',
     manageTags: '태그 관리',
   },
+  comments: {
+    title: '댓글',
+    placeholder: '댓글을 입력하세요...',
+    add: '등록',
+    noComments: '댓글이 없습니다',
+  },
 }

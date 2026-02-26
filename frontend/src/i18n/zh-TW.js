@@ -378,4 +378,10 @@ export default {
     removeTag: '移除標籤',
     manageTags: '管理標籤',
   },
+  comments: {
+    title: '評論',
+    placeholder: '寫一條評論...',
+    add: '發佈',
+    noComments: '暫無評論',
+  },
 }

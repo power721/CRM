@@ -378,4 +378,10 @@ export default {
     removeTag: 'Remove Tag',
     manageTags: 'Manage Tags',
   },
+  comments: {
+    title: 'Comments',
+    placeholder: 'Write a comment...',
+    add: 'Post',
+    noComments: 'No comments yet',
+  },
 }

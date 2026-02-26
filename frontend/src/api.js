@@ -51,6 +51,12 @@ export default {
   addTagToCustomer(tagId, customerId) { return api.post(`/tags/${tagId}/customers/${customerId}`) },
   removeTagFromCustomer(tagId, customerId) { return api.delete(`/tags/${tagId}/customers/${customerId}`) },
 
+  // Comments
+  getComments(entityType, entityId) { return api.get('/comments', { params: { entityType, entityId } }) },
+  createComment(data) { return api.post('/comments', data) },
+  updateComment(id, data) { return api.put(`/comments/${id}`, data) },
+  deleteComment(id) { return api.delete(`/comments/${id}`) },
+
   // Contacts
   getContacts(params) { return api.get('/contacts', { params }) },
   getContact(id) { return api.get(`/contacts/${id}`) },

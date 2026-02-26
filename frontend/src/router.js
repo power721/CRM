@@ -21,6 +21,7 @@ import WorkflowRuleForm from './views/WorkflowRuleForm.vue'
 import SalesPipeline from './views/SalesPipeline.vue'
 import Reports from './views/Reports.vue'
 import Emails from './views/Emails.vue'
+import CalendarView from './views/CalendarView.vue'
 import EmailTemplateForm from './views/EmailTemplateForm.vue'
 
 const routes = [
@@ -37,6 +38,7 @@ const routes = [
   { path: '/deals', name: 'Deals', component: Deals },
   { path: '/deals/new', name: 'NewDeal', component: DealForm },
   { path: '/deals/:id/edit', name: 'EditDeal', component: DealForm },
+  { path: '/calendar', name: 'CalendarView', component: CalendarView },
   { path: '/activities', name: 'Activities', component: Activities },
   { path: '/activities/new', name: 'NewActivity', component: ActivityForm },
   { path: '/activities/:id/edit', name: 'EditActivity', component: ActivityForm },

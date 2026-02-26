@@ -38,6 +38,7 @@ const navItems = [
   { path: '/pipeline', labelKey: 'nav.pipeline', icon: '🔀' },
   { path: '/reports', labelKey: 'nav.reports', icon: '📈' },
   { path: '/deals', labelKey: 'nav.deals', icon: '💰' },
+  { path: '/calendar', labelKey: 'nav.calendar', icon: '📅' },
   { path: '/activities', labelKey: 'nav.activities', icon: '📋' },
   { path: '/products', labelKey: 'nav.products', icon: '📦' },
   { path: '/quotes', labelKey: 'nav.quotes', icon: '📄' },

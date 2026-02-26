@@ -62,6 +62,7 @@ export default {
   getActivity(id) { return api.get(`/activities/${id}`) },
   createActivity(data) { return api.post('/activities', data) },
   updateActivity(id, data) { return api.put(`/activities/${id}`, data) },
+  getCalendarActivities(start, end) { return api.get('/activities/calendar', { params: { start, end } }) },
   deleteActivity(id) { return api.delete(`/activities/${id}`) },
 
   // Users (admin)

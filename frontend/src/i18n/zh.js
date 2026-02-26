@@ -13,6 +13,7 @@ export default {
     pipeline: '销售管道',
     reports: '报表分析',
     emails: '邮件',
+    calendar: '日历',
   },
   auth: {
     login: '登录',
@@ -114,6 +115,8 @@ export default {
     done: '已完成',
     pending: '待处理',
     completed: '已完成',
+    close: '关闭',
+    none: '无',
   },
   dashboard: {
     title: '仪表盘',
@@ -321,5 +324,17 @@ export default {
       DEAL: '交易',
       NOTIFICATION: '通知',
     },
+  },
+  calendar: {
+    title: '活动日历',
+    today: '今天',
+    month: '月',
+    week: '周',
+    day: '日',
+    newActivity: '新建活动',
+    type: '类型',
+    dateTime: '日期时间',
+    completed: '已完成',
+    pending: '待完成',
   },
 }

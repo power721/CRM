@@ -13,6 +13,7 @@ export default {
     pipeline: '銷售管道',
     reports: '報表分析',
     emails: '郵件',
+    calendar: '日曆',
   },
   auth: {
     login: '登入',
@@ -114,6 +115,8 @@ export default {
     done: '已完成',
     pending: '待處理',
     completed: '已完成',
+    close: '關閉',
+    none: '無',
   },
   dashboard: {
     title: '儀表板',
@@ -321,5 +324,17 @@ export default {
       DEAL: '交易',
       NOTIFICATION: '通知',
     },
+  },
+  calendar: {
+    title: '活動日曆',
+    today: '今天',
+    month: '月',
+    week: '週',
+    day: '日',
+    newActivity: '新建活動',
+    type: '類型',
+    dateTime: '日期時間',
+    completed: '已完成',
+    pending: '待完成',
   },
 }

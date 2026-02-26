@@ -13,6 +13,7 @@ export default {
     pipeline: '파이프라인',
     reports: '보고서',
     emails: '이메일',
+    calendar: '캘린더',
   },
   auth: {
     login: '로그인',
@@ -114,6 +115,8 @@ export default {
     done: '완료',
     pending: '대기 중',
     completed: '완료됨',
+    close: '닫기',
+    none: '없음',
   },
   dashboard: {
     title: '대시보드',
@@ -321,5 +324,17 @@ export default {
       DEAL: '거래',
       NOTIFICATION: '알림',
     },
+  },
+  calendar: {
+    title: '활동 캘린더',
+    today: '오늘',
+    month: '월',
+    week: '주',
+    day: '일',
+    newActivity: '새 활동',
+    type: '유형',
+    dateTime: '날짜 및 시간',
+    completed: '완료',
+    pending: '대기 중',
   },
 }

@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -42,6 +43,13 @@ public class ActivityController {
     @GetMapping("/recent")
     public List<ActivityVO> recent() {
         return repository.findTop10ByOrderByCreatedAtDesc().stream().map(ActivityVO::from).toList();
+    }
+
+    @GetMapping("/calendar")
+    public List<ActivityVO> calendar(@RequestParam String start, @RequestParam String end) {
+        LocalDateTime startDate = LocalDateTime.parse(start);
+        LocalDateTime endDate = LocalDateTime.parse(end);
+        return repository.findByDueDateBetween(startDate, endDate).stream().map(ActivityVO::from).toList();
     }
 
     @GetMapping("/pending")

@@ -13,6 +13,7 @@ export default {
     pipeline: 'パイプライン',
     reports: 'レポート',
     emails: 'メール',
+    calendar: 'カレンダー',
   },
   auth: {
     login: 'ログイン',
@@ -114,6 +115,8 @@ export default {
     done: '完了',
     pending: '未完了',
     completed: '完了済み',
+    close: '閉じる',
+    none: 'なし',
   },
   dashboard: {
     title: 'ダッシュボード',
@@ -321,5 +324,17 @@ export default {
       DEAL: '商談',
       NOTIFICATION: '通知',
     },
+  },
+  calendar: {
+    title: 'アクティビティカレンダー',
+    today: '今日',
+    month: '月',
+    week: '週',
+    day: '日',
+    newActivity: '新規アクティビティ',
+    type: 'タイプ',
+    dateTime: '日時',
+    completed: '完了',
+    pending: '未完了',
   },
 }

@@ -13,6 +13,7 @@ export default {
     pipeline: 'Pipeline',
     reports: 'Reports',
     emails: 'Email',
+    calendar: 'Calendar',
   },
   auth: {
     login: 'Login',
@@ -114,6 +115,8 @@ export default {
     done: 'Done',
     pending: 'Pending',
     completed: 'Completed',
+    close: 'Close',
+    none: 'None',
   },
   dashboard: {
     title: 'Dashboard',
@@ -321,5 +324,17 @@ export default {
       DEAL: 'Deal',
       NOTIFICATION: 'Notification',
     },
+  },
+  calendar: {
+    title: 'Activity Calendar',
+    today: 'Today',
+    month: 'Month',
+    week: 'Week',
+    day: 'Day',
+    newActivity: 'New Activity',
+    type: 'Type',
+    dateTime: 'Date & Time',
+    completed: 'Completed',
+    pending: 'Pending',
   },
 }

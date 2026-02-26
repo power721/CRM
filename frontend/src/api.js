@@ -222,6 +222,52 @@ export default {
   submitMarketingForm(id, data) { return api.post(`/marketing-forms/${id}/submit`, data) },
   deleteMarketingForm(id) { return api.delete(`/marketing-forms/${id}`) },
 
+  // Tickets
+  getTickets(params) { return api.get('/tickets', { params }) },
+  getTicket(id) { return api.get(`/tickets/${id}`) },
+  getTicketStats() { return api.get('/tickets/stats') },
+  createTicket(data) { return api.post('/tickets', data) },
+  updateTicket(id, data) { return api.put(`/tickets/${id}`, data) },
+  assignTicket(id, assigneeId) { return api.put(`/tickets/${id}/assign`, { assigneeId }) },
+  resolveTicket(id, resolution) { return api.put(`/tickets/${id}/resolve`, { resolution }) },
+  closeTicket(id) { return api.put(`/tickets/${id}/close`) },
+  deleteTicket(id) { return api.delete(`/tickets/${id}`) },
+
+  // Complaints
+  getComplaints(params) { return api.get('/complaints', { params }) },
+  getComplaint(id) { return api.get(`/complaints/${id}`) },
+  createComplaint(data) { return api.post('/complaints', data) },
+  updateComplaint(id, data) { return api.put(`/complaints/${id}`, data) },
+  investigateComplaint(id) { return api.put(`/complaints/${id}/investigate`) },
+  resolveComplaint(id, data) { return api.put(`/complaints/${id}/resolve`, data) },
+  closeComplaint(id) { return api.put(`/complaints/${id}/close`) },
+  deleteComplaint(id) { return api.delete(`/complaints/${id}`) },
+
+  // SLA Policies
+  getSlaPolicies() { return api.get('/sla-policies') },
+  getActiveSlaPolicies() { return api.get('/sla-policies/active') },
+  getSlaPolicy(id) { return api.get(`/sla-policies/${id}`) },
+  createSlaPolicy(data) { return api.post('/sla-policies', data) },
+  updateSlaPolicy(id, data) { return api.put(`/sla-policies/${id}`, data) },
+  deleteSlaPolicy(id) { return api.delete(`/sla-policies/${id}`) },
+
+  // Knowledge Base
+  getArticles(params) { return api.get('/knowledge', { params }) },
+  getArticle(id) { return api.get(`/knowledge/${id}`) },
+  createArticle(data) { return api.post('/knowledge', data) },
+  updateArticle(id, data) { return api.put(`/knowledge/${id}`, data) },
+  publishArticle(id) { return api.put(`/knowledge/${id}/publish`) },
+  archiveArticle(id) { return api.put(`/knowledge/${id}/archive`) },
+  markArticleHelpful(id) { return api.put(`/knowledge/${id}/helpful`) },
+  deleteArticle(id) { return api.delete(`/knowledge/${id}`) },
+
+  // Satisfaction Surveys
+  getSurveys(params) { return api.get('/surveys', { params }) },
+  getSurvey(id) { return api.get(`/surveys/${id}`) },
+  getSurveyStats() { return api.get('/surveys/stats') },
+  createSurvey(data) { return api.post('/surveys', data) },
+  deleteSurvey(id) { return api.delete(`/surveys/${id}`) },
+
   // Audit Logs
   getAuditLogs(params) { return api.get('/audit-logs', { params }) },
 

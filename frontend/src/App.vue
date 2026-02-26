@@ -56,6 +56,16 @@ const navGroups = [
     ],
   },
   {
+    labelKey: 'nav.group.service',
+    items: [
+      { path: '/tickets', labelKey: 'nav.tickets', icon: '🎫' },
+      { path: '/complaints', labelKey: 'nav.complaints', icon: '⚠️' },
+      { path: '/sla-policies', labelKey: 'nav.slaPolicies', icon: '⏱️' },
+      { path: '/knowledge', labelKey: 'nav.knowledge', icon: '📚' },
+      { path: '/surveys', labelKey: 'nav.surveys', icon: '⭐' },
+    ],
+  },
+  {
     labelKey: 'nav.group.operations',
     items: [
       { path: '/activities', labelKey: 'nav.activities', icon: '📋' },

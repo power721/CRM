@@ -36,6 +36,13 @@ import CampaignForm from './views/CampaignForm.vue'
 import SmsMessages from './views/SmsMessages.vue'
 import MarketingForms from './views/MarketingForms.vue'
 import ChannelAnalytics from './views/ChannelAnalytics.vue'
+import Tickets from './views/Tickets.vue'
+import TicketForm from './views/TicketForm.vue'
+import Complaints from './views/Complaints.vue'
+import SlaPolicies from './views/SlaPolicies.vue'
+import KnowledgeBase from './views/KnowledgeBase.vue'
+import ArticleForm from './views/ArticleForm.vue'
+import Surveys from './views/Surveys.vue'
 import Contracts from './views/Contracts.vue'
 import ContractForm from './views/ContractForm.vue'
 import Payments from './views/Payments.vue'
@@ -59,6 +66,15 @@ const routes = [
   { path: '/sms', name: 'SmsMessages', component: SmsMessages },
   { path: '/marketing-forms', name: 'MarketingForms', component: MarketingForms },
   { path: '/channel-analytics', name: 'ChannelAnalytics', component: ChannelAnalytics },
+  { path: '/tickets', name: 'Tickets', component: Tickets },
+  { path: '/tickets/new', name: 'NewTicket', component: TicketForm },
+  { path: '/tickets/:id/edit', name: 'EditTicket', component: TicketForm },
+  { path: '/complaints', name: 'Complaints', component: Complaints },
+  { path: '/sla-policies', name: 'SlaPolicies', component: SlaPolicies },
+  { path: '/knowledge', name: 'KnowledgeBase', component: KnowledgeBase },
+  { path: '/knowledge/new', name: 'NewArticle', component: ArticleForm },
+  { path: '/knowledge/:id/edit', name: 'EditArticle', component: ArticleForm },
+  { path: '/surveys', name: 'Surveys', component: Surveys },
   { path: '/tags', name: 'Tags', component: Tags },
   { path: '/pool', name: 'SeaPool', component: SeaPool },
   { path: '/contacts', name: 'Contacts', component: Contacts },

@@ -10,6 +10,7 @@ export default {
     products: '제품',
     quotes: '견적서',
     workflows: '워크플로우',
+    pipeline: '파이프라인',
   },
   auth: {
     login: '로그인',
@@ -234,5 +235,13 @@ export default {
     importing: '가져오는 중...',
     importSuccess: '{count}개의 레코드를 가져왔습니다',
     importFailed: '가져오기 실패. 파일 형식을 확인해 주세요.',
+  },
+  pipeline: {
+    title: '세일즈 파이프라인',
+    totalDeals: '전체 거래',
+    openDeals: '진행 중',
+    totalValue: '총 가치',
+    wonValue: '성사 금액',
+    empty: '이 단계에 거래가 없습니다',
   },
 }

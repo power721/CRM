@@ -119,6 +119,38 @@ public class DealController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    @PatchMapping("/{id}/stage")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public ResponseEntity<DealVO> updateStage(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        String newStageStr = body.get("stage");
+        if (newStageStr == null) return ResponseEntity.badRequest().build();
+        Deal.DealStage newStage;
+        try { newStage = Deal.DealStage.valueOf(newStageStr); } catch (Exception e) { return ResponseEntity.badRequest().build(); }
+        return repository.findById(id).map(existing -> {
+            Deal.DealStage oldStage = existing.getStage();
+            existing.setStage(newStage);
+            Deal saved = repository.save(existing);
+            if (oldStage != newStage) {
+                Notification.NotificationType type = Notification.NotificationType.DEAL_STAGE_CHANGED;
+                if (newStage == Deal.DealStage.CLOSED_WON) type = Notification.NotificationType.DEAL_WON;
+                if (newStage == Deal.DealStage.CLOSED_LOST) type = Notification.NotificationType.DEAL_LOST;
+                notificationService.notifyAllManagers(type,
+                        "Deal Updated: " + saved.getTitle(),
+                        "Deal '" + saved.getTitle() + "' stage changed from " + oldStage + " to " + newStage,
+                        "/deals");
+                Map<String, Object> ctx = new HashMap<>();
+                ctx.put("entityType", "deal");
+                ctx.put("entityId", saved.getId());
+                ctx.put("entityName", saved.getTitle());
+                ctx.put("oldStage", oldStage.name());
+                ctx.put("newStage", newStage.name());
+                if (saved.getCustomer() != null) ctx.put("customerId", saved.getCustomer().getId());
+                workflowService.fireTrigger(WorkflowRule.TriggerType.DEAL_STAGE_CHANGED, ctx);
+            }
+            return ResponseEntity.ok(DealVO.from(saved));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {

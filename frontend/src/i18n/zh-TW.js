@@ -10,6 +10,7 @@ export default {
     products: '產品',
     quotes: '報價單',
     workflows: '工作流',
+    pipeline: '銷售管道',
   },
   auth: {
     login: '登入',
@@ -234,5 +235,13 @@ export default {
     importing: '匯入中...',
     importSuccess: '成功匯入 {count} 筆記錄',
     importFailed: '匯入失敗，請檢查檔案格式。',
+  },
+  pipeline: {
+    title: '銷售管道',
+    totalDeals: '總交易數',
+    openDeals: '進行中',
+    totalValue: '總價值',
+    wonValue: '已贏得',
+    empty: '此階段沒有交易',
   },
 }

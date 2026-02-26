@@ -10,6 +10,7 @@ export default {
     products: 'Products',
     quotes: 'Quotes',
     workflows: 'Workflows',
+    pipeline: 'Pipeline',
   },
   auth: {
     login: 'Login',
@@ -234,5 +235,13 @@ export default {
     importing: 'Importing...',
     importSuccess: 'Successfully imported {count} records',
     importFailed: 'Import failed. Please check your file format.',
+  },
+  pipeline: {
+    title: 'Sales Pipeline',
+    totalDeals: 'Total Deals',
+    openDeals: 'Open Deals',
+    totalValue: 'Total Value',
+    wonValue: 'Won Value',
+    empty: 'No deals in this stage',
   },
 }

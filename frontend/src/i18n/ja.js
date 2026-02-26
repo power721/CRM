@@ -10,6 +10,7 @@ export default {
     products: '製品',
     quotes: '見積書',
     workflows: 'ワークフロー',
+    pipeline: 'パイプライン',
   },
   auth: {
     login: 'ログイン',
@@ -234,5 +235,13 @@ export default {
     importing: 'インポート中...',
     importSuccess: '{count} 件のレコードをインポートしました',
     importFailed: 'インポートに失敗しました。ファイル形式を確認してください。',
+  },
+  pipeline: {
+    title: 'セールスパイプライン',
+    totalDeals: '総商談数',
+    openDeals: '進行中',
+    totalValue: '総額',
+    wonValue: '受注額',
+    empty: 'このステージに商談はありません',
   },
 }

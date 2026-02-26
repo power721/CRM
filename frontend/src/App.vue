@@ -35,6 +35,7 @@ const navItems = [
   { path: '/', labelKey: 'nav.dashboard', icon: '📊' },
   { path: '/customers', labelKey: 'nav.customers', icon: '🏢' },
   { path: '/contacts', labelKey: 'nav.contacts', icon: '👤' },
+  { path: '/pipeline', labelKey: 'nav.pipeline', icon: '🔀' },
   { path: '/deals', labelKey: 'nav.deals', icon: '💰' },
   { path: '/activities', labelKey: 'nav.activities', icon: '📋' },
   { path: '/products', labelKey: 'nav.products', icon: '📦' },

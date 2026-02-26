@@ -54,6 +54,7 @@ export default {
   getDeal(id) { return api.get(`/deals/${id}`) },
   createDeal(data) { return api.post('/deals', data) },
   updateDeal(id, data) { return api.put(`/deals/${id}`, data) },
+  updateDealStage(id, stage) { return api.patch(`/deals/${id}/stage`, { stage }) },
   deleteDeal(id) { return api.delete(`/deals/${id}`) },
 
   // Activities

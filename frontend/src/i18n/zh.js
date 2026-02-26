@@ -10,6 +10,7 @@ export default {
     products: '产品',
     quotes: '报价单',
     workflows: '工作流',
+    pipeline: '销售管道',
   },
   auth: {
     login: '登录',
@@ -234,5 +235,13 @@ export default {
     importing: '导入中...',
     importSuccess: '成功导入 {count} 条记录',
     importFailed: '导入失败，请检查文件格式。',
+  },
+  pipeline: {
+    title: '销售管道',
+    totalDeals: '总交易数',
+    openDeals: '进行中',
+    totalValue: '总价值',
+    wonValue: '已赢得',
+    empty: '此阶段没有交易',
   },
 }

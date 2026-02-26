@@ -18,6 +18,7 @@ import Quotes from './views/Quotes.vue'
 import QuoteForm from './views/QuoteForm.vue'
 import WorkflowRules from './views/WorkflowRules.vue'
 import WorkflowRuleForm from './views/WorkflowRuleForm.vue'
+import SalesPipeline from './views/SalesPipeline.vue'
 
 const routes = [
   { path: '/login', name: 'Login', component: Login, meta: { public: true } },
@@ -28,6 +29,7 @@ const routes = [
   { path: '/contacts', name: 'Contacts', component: Contacts },
   { path: '/contacts/new', name: 'NewContact', component: ContactForm },
   { path: '/contacts/:id/edit', name: 'EditContact', component: ContactForm },
+  { path: '/pipeline', name: 'SalesPipeline', component: SalesPipeline },
   { path: '/deals', name: 'Deals', component: Deals },
   { path: '/deals/new', name: 'NewDeal', component: DealForm },
   { path: '/deals/:id/edit', name: 'EditDeal', component: DealForm },

@@ -26,6 +26,10 @@ import EmailTemplateForm from './views/EmailTemplateForm.vue'
 import AuditLogs from './views/AuditLogs.vue'
 import Tags from './views/Tags.vue'
 import SeaPool from './views/SeaPool.vue'
+import Contracts from './views/Contracts.vue'
+import ContractForm from './views/ContractForm.vue'
+import Payments from './views/Payments.vue'
+import PaymentForm from './views/PaymentForm.vue'
 
 const routes = [
   { path: '/login', name: 'Login', component: Login, meta: { public: true } },
@@ -38,6 +42,12 @@ const routes = [
   { path: '/contacts', name: 'Contacts', component: Contacts },
   { path: '/contacts/new', name: 'NewContact', component: ContactForm },
   { path: '/contacts/:id/edit', name: 'EditContact', component: ContactForm },
+  { path: '/contracts', name: 'Contracts', component: Contracts },
+  { path: '/contracts/new', name: 'NewContract', component: ContractForm },
+  { path: '/contracts/:id/edit', name: 'EditContract', component: ContractForm },
+  { path: '/payments', name: 'Payments', component: Payments },
+  { path: '/payments/new', name: 'NewPayment', component: PaymentForm },
+  { path: '/payments/:id/edit', name: 'EditPayment', component: PaymentForm },
   { path: '/pipeline', name: 'SalesPipeline', component: SalesPipeline },
   { path: '/reports', name: 'Reports', component: Reports },
   { path: '/deals', name: 'Deals', component: Deals },

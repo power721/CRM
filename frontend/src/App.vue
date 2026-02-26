@@ -54,6 +54,8 @@ const navGroups = [
       { path: '/pipeline', labelKey: 'nav.pipeline', icon: '🔀' },
       { path: '/deals', labelKey: 'nav.deals', icon: '💰' },
       { path: '/quotes', labelKey: 'nav.quotes', icon: '📄' },
+      { path: '/contracts', labelKey: 'nav.contracts', icon: '📝' },
+      { path: '/payments', labelKey: 'nav.payments', icon: '💳' },
       { path: '/products', labelKey: 'nav.products', icon: '📦' },
     ],
   },

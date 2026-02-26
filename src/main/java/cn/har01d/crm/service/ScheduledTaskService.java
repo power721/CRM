@@ -1,10 +1,11 @@
 package cn.har01d.crm.service;
 
-import cn.har01d.crm.entity.Activity;
-import cn.har01d.crm.entity.Quote;
-import cn.har01d.crm.entity.WorkflowRule;
+import cn.har01d.crm.entity.*;
 import cn.har01d.crm.repository.ActivityRepository;
+import cn.har01d.crm.repository.ContractRepository;
+import cn.har01d.crm.repository.PaymentRepository;
 import cn.har01d.crm.repository.QuoteRepository;
+import cn.har01d.crm.service.NotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -23,14 +24,23 @@ public class ScheduledTaskService {
 
     private final ActivityRepository activityRepository;
     private final QuoteRepository quoteRepository;
+    private final ContractRepository contractRepository;
+    private final PaymentRepository paymentRepository;
     private final WorkflowService workflowService;
+    private final NotificationService notificationService;
 
     public ScheduledTaskService(ActivityRepository activityRepository,
                                 QuoteRepository quoteRepository,
-                                WorkflowService workflowService) {
+                                ContractRepository contractRepository,
+                                PaymentRepository paymentRepository,
+                                WorkflowService workflowService,
+                                NotificationService notificationService) {
         this.activityRepository = activityRepository;
         this.quoteRepository = quoteRepository;
+        this.contractRepository = contractRepository;
+        this.paymentRepository = paymentRepository;
         this.workflowService = workflowService;
+        this.notificationService = notificationService;
     }
 
     @Scheduled(fixedRate = 3600000)
@@ -80,6 +90,53 @@ public class ScheduledTaskService {
 
         if (!expiring.isEmpty()) {
             log.info("Expired {} quotes", expiring.size());
+        }
+    }
+
+    @Scheduled(fixedRate = 3600000)
+    public void checkExpiredContracts() {
+        List<Contract> expired = contractRepository.findByStatusAndEndDateBefore(
+                Contract.ContractStatus.ACTIVE, LocalDate.now());
+        for (Contract contract : expired) {
+            contract.setStatus(Contract.ContractStatus.EXPIRED);
+            contractRepository.save(contract);
+            notificationService.notifyAllManagers(Notification.NotificationType.GENERAL,
+                    "Contract Expired: " + contract.getContractNumber(),
+                    "Contract '" + contract.getTitle() + "' has expired.",
+                    "/contracts");
+        }
+        if (!expired.isEmpty()) {
+            log.info("Expired {} contracts", expired.size());
+        }
+    }
+
+    @Scheduled(fixedRate = 3600000)
+    public void checkExpiringContracts() {
+        List<Contract> expiringSoon = contractRepository.findByStatusAndEndDateBetween(
+                Contract.ContractStatus.ACTIVE, LocalDate.now(), LocalDate.now().plusDays(7));
+        for (Contract contract : expiringSoon) {
+            notificationService.notifyAllManagers(Notification.NotificationType.GENERAL,
+                    "Contract Expiring Soon: " + contract.getContractNumber(),
+                    "Contract '" + contract.getTitle() + "' expires on " + contract.getEndDate() + ".",
+                    "/contracts");
+        }
+    }
+
+    @Scheduled(fixedRate = 3600000)
+    public void checkOverduePayments() {
+        List<Payment> overdue = paymentRepository.findByStatusAndDueDateBefore(
+                Payment.PaymentStatus.PENDING, LocalDate.now());
+        for (Payment payment : overdue) {
+            payment.setStatus(Payment.PaymentStatus.OVERDUE);
+            paymentRepository.save(payment);
+            String contractNum = payment.getContract() != null ? payment.getContract().getContractNumber() : "N/A";
+            notificationService.notifyAllManagers(Notification.NotificationType.GENERAL,
+                    "Payment Overdue: " + contractNum,
+                    "Payment of " + payment.getAmount() + " for contract " + contractNum + " is overdue.",
+                    "/payments");
+        }
+        if (!overdue.isEmpty()) {
+            log.info("Marked {} payments as overdue", overdue.size());
         }
     }
 }

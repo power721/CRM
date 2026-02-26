@@ -25,6 +25,8 @@ public class DataInitializer implements CommandLineRunner {
     private final ProductRepository productRepository;
     private final WorkflowRuleRepository workflowRuleRepository;
     private final EmailTemplateRepository emailTemplateRepository;
+    private final ContractRepository contractRepository;
+    private final PaymentRepository paymentRepository;
 
     public DataInitializer(CustomerRepository customerRepository,
                            ContactRepository contactRepository,
@@ -35,7 +37,9 @@ public class DataInitializer implements CommandLineRunner {
                            PasswordEncoder passwordEncoder,
                            ProductRepository productRepository,
                            WorkflowRuleRepository workflowRuleRepository,
-                           EmailTemplateRepository emailTemplateRepository) {
+                           EmailTemplateRepository emailTemplateRepository,
+                           ContractRepository contractRepository,
+                           PaymentRepository paymentRepository) {
         this.customerRepository = customerRepository;
         this.contactRepository = contactRepository;
         this.dealRepository = dealRepository;
@@ -46,6 +50,8 @@ public class DataInitializer implements CommandLineRunner {
         this.productRepository = productRepository;
         this.workflowRuleRepository = workflowRuleRepository;
         this.emailTemplateRepository = emailTemplateRepository;
+        this.contractRepository = contractRepository;
+        this.paymentRepository = paymentRepository;
     }
 
     @Override
@@ -235,6 +241,67 @@ public class DataInitializer implements CommandLineRunner {
         a5.setDescription("Completed onboarding for new platform");
         a5.setCompleted(true);
         activityRepository.save(a5);
+
+        Contract ct1 = new Contract();
+        ct1.setContractNumber("CTR-00001");
+        ct1.setTitle("Acme Enterprise License Agreement");
+        ct1.setCustomer(c1);
+        ct1.setDeal(d1);
+        ct1.setAmount(new BigDecimal("50000"));
+        ct1.setStatus(Contract.ContractStatus.ACTIVE);
+        ct1.setStartDate(LocalDate.now().minusMonths(6));
+        ct1.setEndDate(LocalDate.now().plusMonths(6));
+        ct1.setTerms("12-month enterprise license with premium support.");
+        ct1.setApprovedBy(admin);
+        ct1.setApprovedAt(LocalDateTime.now().minusMonths(6));
+        ct1 = contractRepository.save(ct1);
+
+        Contract ct2 = new Contract();
+        ct2.setContractNumber("CTR-00002");
+        ct2.setTitle("Umbrella Support Contract");
+        ct2.setCustomer(c4);
+        ct2.setDeal(d4);
+        ct2.setAmount(new BigDecimal("15000"));
+        ct2.setStatus(Contract.ContractStatus.PENDING_APPROVAL);
+        ct2.setStartDate(LocalDate.now());
+        ct2.setEndDate(LocalDate.now().plusMonths(12));
+        ct2.setTerms("Annual support and maintenance.");
+        ct2 = contractRepository.save(ct2);
+
+        Contract ct3 = new Contract();
+        ct3.setContractNumber("CTR-00003");
+        ct3.setTitle("Globex Consulting Agreement");
+        ct3.setCustomer(c2);
+        ct3.setDeal(d2);
+        ct3.setAmount(new BigDecimal("25000"));
+        ct3.setStatus(Contract.ContractStatus.DRAFT);
+        ct3.setStartDate(LocalDate.now().plusDays(15));
+        ct3.setEndDate(LocalDate.now().plusMonths(6).plusDays(15));
+        ct3 = contractRepository.save(ct3);
+
+        Payment pm1 = new Payment();
+        pm1.setContract(ct1);
+        pm1.setAmount(new BigDecimal("25000"));
+        pm1.setDueDate(LocalDate.now().minusMonths(3));
+        pm1.setPaymentDate(LocalDate.now().minusMonths(3).plusDays(2));
+        pm1.setStatus(Payment.PaymentStatus.PAID);
+        pm1.setMethod(Payment.PaymentMethod.BANK_TRANSFER);
+        pm1.setReference("TXN-2024-001");
+        paymentRepository.save(pm1);
+
+        Payment pm2 = new Payment();
+        pm2.setContract(ct1);
+        pm2.setAmount(new BigDecimal("25000"));
+        pm2.setDueDate(LocalDate.now().plusMonths(3));
+        pm2.setStatus(Payment.PaymentStatus.PENDING);
+        paymentRepository.save(pm2);
+
+        Payment pm3 = new Payment();
+        pm3.setContract(ct2);
+        pm3.setAmount(new BigDecimal("7500"));
+        pm3.setDueDate(LocalDate.now().minusDays(5));
+        pm3.setStatus(Payment.PaymentStatus.OVERDUE);
+        paymentRepository.save(pm3);
     }
 
     private void initProducts() {

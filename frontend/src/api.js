@@ -52,6 +52,27 @@ export default {
   claimCustomer(id, userId) { return api.put(`/customers/${id}/claim`, { userId }) },
   autoAssignCustomer(id) { return api.put(`/customers/${id}/auto-assign`) },
 
+  // Contracts
+  getContracts(params) { return api.get('/contracts', { params }) },
+  getContract(id) { return api.get(`/contracts/${id}`) },
+  createContract(data) { return api.post('/contracts', data) },
+  updateContract(id, data) { return api.put(`/contracts/${id}`, data) },
+  deleteContract(id) { return api.delete(`/contracts/${id}`) },
+  submitContract(id) { return api.put(`/contracts/${id}/submit`) },
+  approveContract(id) { return api.put(`/contracts/${id}/approve`) },
+  rejectContract(id, reason) { return api.put(`/contracts/${id}/reject`, { reason }) },
+  activateContract(id) { return api.put(`/contracts/${id}/activate`) },
+  terminateContract(id) { return api.put(`/contracts/${id}/terminate`) },
+
+  // Payments
+  getPayments(params) { return api.get('/payments', { params }) },
+  getPayment(id) { return api.get(`/payments/${id}`) },
+  createPayment(data) { return api.post('/payments', data) },
+  updatePayment(id, data) { return api.put(`/payments/${id}`, data) },
+  deletePayment(id) { return api.delete(`/payments/${id}`) },
+  markPaymentPaid(id, data) { return api.put(`/payments/${id}/mark-paid`, data) },
+  getPaymentSummary(params) { return api.get('/payments/summary', { params }) },
+
   // Tags
   getTags() { return api.get('/tags') },
   getTag(id) { return api.get(`/tags/${id}`) },

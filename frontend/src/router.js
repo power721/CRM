@@ -23,6 +23,7 @@ import Reports from './views/Reports.vue'
 import Emails from './views/Emails.vue'
 import CalendarView from './views/CalendarView.vue'
 import EmailTemplateForm from './views/EmailTemplateForm.vue'
+import AuditLogs from './views/AuditLogs.vue'
 
 const routes = [
   { path: '/login', name: 'Login', component: Login, meta: { public: true } },
@@ -51,6 +52,7 @@ const routes = [
   { path: '/emails', name: 'Emails', component: Emails },
   { path: '/emails/templates/new', name: 'NewEmailTemplate', component: EmailTemplateForm, meta: { requiresAdmin: true } },
   { path: '/emails/templates/:id/edit', name: 'EditEmailTemplate', component: EmailTemplateForm, meta: { requiresAdmin: true } },
+  { path: '/audit-logs', name: 'AuditLogs', component: AuditLogs },
   { path: '/workflows', name: 'WorkflowRules', component: WorkflowRules },
   { path: '/workflows/new', name: 'NewWorkflowRule', component: WorkflowRuleForm, meta: { requiresAdmin: true } },
   { path: '/workflows/:id/edit', name: 'EditWorkflowRule', component: WorkflowRuleForm, meta: { requiresAdmin: true } },

@@ -121,6 +121,9 @@ export default {
   getEmailLogs() { return api.get('/emails/logs') },
   getEmailLogsByEntity(entityType, entityId) { return api.get('/emails/logs/entity', { params: { entityType, entityId } }) },
 
+  // Audit Logs
+  getAuditLogs(params) { return api.get('/audit-logs', { params }) },
+
   // Reports
   getSalesTrends(months = 12) { return api.get('/reports/sales-trends', { params: { months } }) },
   getPerformanceReport() { return api.get('/reports/performance') },

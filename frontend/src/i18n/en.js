@@ -227,4 +227,12 @@ export default {
       SEND_EMAIL: 'Send Email',
     },
   },
+  importExport: {
+    exportCsv: 'Export CSV',
+    exportExcel: 'Export Excel',
+    import: 'Import',
+    importing: 'Importing...',
+    importSuccess: 'Successfully imported {count} records',
+    importFailed: 'Import failed. Please check your file format.',
+  },
 }

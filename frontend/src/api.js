@@ -106,6 +106,15 @@ export default {
   toggleWorkflowRule(id) { return api.put(`/workflows/${id}/toggle`) },
   deleteWorkflowRule(id) { return api.delete(`/workflows/${id}`) },
 
+  // Import/Export
+  exportCsv(entity) { return api.get(`/import-export/export/${entity}/csv`, { responseType: 'blob' }) },
+  exportExcel(entity) { return api.get(`/import-export/export/${entity}/excel`, { responseType: 'blob' }) },
+  importData(entity, file) {
+    const formData = new FormData()
+    formData.append('file', file)
+    return api.post(`/import-export/import/${entity}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } })
+  },
+
   // Notifications
   getNotifications(unreadOnly = false) { return api.get('/notifications', { params: { unreadOnly } }) },
   getUnreadCount() { return api.get('/notifications/count') },

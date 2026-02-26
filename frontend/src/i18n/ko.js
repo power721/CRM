@@ -227,4 +227,12 @@ export default {
       SEND_EMAIL: '이메일 전송',
     },
   },
+  importExport: {
+    exportCsv: 'CSV 내보내기',
+    exportExcel: 'Excel 내보내기',
+    import: '가져오기',
+    importing: '가져오는 중...',
+    importSuccess: '{count}개의 레코드를 가져왔습니다',
+    importFailed: '가져오기 실패. 파일 형식을 확인해 주세요.',
+  },
 }

@@ -227,4 +227,12 @@ export default {
       SEND_EMAIL: '发送邮件',
     },
   },
+  importExport: {
+    exportCsv: '导出 CSV',
+    exportExcel: '导出 Excel',
+    import: '导入',
+    importing: '导入中...',
+    importSuccess: '成功导入 {count} 条记录',
+    importFailed: '导入失败，请检查文件格式。',
+  },
 }

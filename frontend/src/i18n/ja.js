@@ -227,4 +227,12 @@ export default {
       SEND_EMAIL: 'メール送信',
     },
   },
+  importExport: {
+    exportCsv: 'CSV エクスポート',
+    exportExcel: 'Excel エクスポート',
+    import: 'インポート',
+    importing: 'インポート中...',
+    importSuccess: '{count} 件のレコードをインポートしました',
+    importFailed: 'インポートに失敗しました。ファイル形式を確認してください。',
+  },
 }

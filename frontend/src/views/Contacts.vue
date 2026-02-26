@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import api from '../api.js'
 import auth from '../auth.js'
+import ImportExportBar from '../components/ImportExportBar.vue'
 
 const { t } = useI18n()
 
@@ -40,7 +41,10 @@ onMounted(load)
   <div>
     <div class="page-header">
       <h2>{{ $t('contacts.title') }}</h2>
-      <router-link v-if="auth.isManager()" to="/contacts/new" class="btn btn-primary">{{ $t('contacts.newContact') }}</router-link>
+      <div style="display:flex;gap:8px;align-items:center">
+        <ImportExportBar entity="contacts" @imported="load" />
+        <router-link v-if="auth.isManager()" to="/contacts/new" class="btn btn-primary">{{ $t('contacts.newContact') }}</router-link>
+      </div>
     </div>
 
     <div class="card">

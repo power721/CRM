@@ -227,4 +227,12 @@ export default {
       SEND_EMAIL: '發送郵件',
     },
   },
+  importExport: {
+    exportCsv: '匯出 CSV',
+    exportExcel: '匯出 Excel',
+    import: '匯入',
+    importing: '匯入中...',
+    importSuccess: '成功匯入 {count} 筆記錄',
+    importFailed: '匯入失敗，請檢查檔案格式。',
+  },
 }

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import api from '../api.js'
 import auth from '../auth.js'
+import ImportExportBar from '../components/ImportExportBar.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -41,7 +42,10 @@ onMounted(load)
   <div>
     <div class="page-header">
       <h2>{{ $t('customers.title') }}</h2>
-      <router-link v-if="auth.isManager()" to="/customers/new" class="btn btn-primary">{{ $t('customers.newCustomer') }}</router-link>
+      <div style="display:flex;gap:8px;align-items:center">
+        <ImportExportBar entity="customers" @imported="load" />
+        <router-link v-if="auth.isManager()" to="/customers/new" class="btn btn-primary">{{ $t('customers.newCustomer') }}</router-link>
+      </div>
     </div>
 
     <div class="card">

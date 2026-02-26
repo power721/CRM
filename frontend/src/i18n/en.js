@@ -16,6 +16,14 @@ export default {
     calendar: 'Calendar',
     auditLogs: 'Audit Logs',
     tags: 'Tags',
+    group: {
+      overview: 'Overview',
+      crm: 'CRM',
+      sales: 'Sales',
+      operations: 'Operations',
+      analytics: 'Analytics',
+      system: 'System',
+    },
   },
   auth: {
     login: 'Login',

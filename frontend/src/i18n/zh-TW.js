@@ -16,6 +16,14 @@ export default {
     calendar: '日曆',
     auditLogs: '審計日誌',
     tags: '標籤',
+    group: {
+      overview: '概覽',
+      crm: '客戶管理',
+      sales: '銷售',
+      operations: '營運',
+      analytics: '數據分析',
+      system: '系統',
+    },
   },
   auth: {
     login: '登入',

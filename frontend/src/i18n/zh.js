@@ -16,6 +16,14 @@ export default {
     calendar: '日历',
     auditLogs: '审计日志',
     tags: '标签',
+    group: {
+      overview: '概览',
+      crm: '客户管理',
+      sales: '销售',
+      operations: '运营',
+      analytics: '数据分析',
+      system: '系统',
+    },
   },
   auth: {
     login: '登录',

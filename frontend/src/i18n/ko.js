@@ -16,6 +16,14 @@ export default {
     calendar: '캘린더',
     auditLogs: '감사 로그',
     tags: '태그',
+    group: {
+      overview: '개요',
+      crm: '고객 관리',
+      sales: '영업',
+      operations: '운영',
+      analytics: '분석',
+      system: '시스템',
+    },
   },
   auth: {
     login: '로그인',

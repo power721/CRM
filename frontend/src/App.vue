@@ -32,21 +32,45 @@ onUnmounted(() => {
   if (pollTimer) clearInterval(pollTimer)
 })
 
-const navItems = [
-  { path: '/', labelKey: 'nav.dashboard', icon: '📊' },
-  { path: '/customers', labelKey: 'nav.customers', icon: '🏢' },
-  { path: '/tags', labelKey: 'nav.tags', icon: '🏷️' },
-  { path: '/contacts', labelKey: 'nav.contacts', icon: '👤' },
-  { path: '/pipeline', labelKey: 'nav.pipeline', icon: '🔀' },
-  { path: '/reports', labelKey: 'nav.reports', icon: '📈' },
-  { path: '/deals', labelKey: 'nav.deals', icon: '💰' },
-  { path: '/calendar', labelKey: 'nav.calendar', icon: '📅' },
-  { path: '/activities', labelKey: 'nav.activities', icon: '📋' },
-  { path: '/products', labelKey: 'nav.products', icon: '📦' },
-  { path: '/quotes', labelKey: 'nav.quotes', icon: '📄' },
-  { path: '/emails', labelKey: 'nav.emails', icon: '✉️' },
-  { path: '/audit-logs', labelKey: 'nav.auditLogs', icon: '🔍' },
-  { path: '/workflows', labelKey: 'nav.workflows', icon: '⚡' },
+const navGroups = [
+  {
+    labelKey: 'nav.group.overview',
+    items: [
+      { path: '/', labelKey: 'nav.dashboard', icon: '📊' },
+    ],
+  },
+  {
+    labelKey: 'nav.group.crm',
+    items: [
+      { path: '/customers', labelKey: 'nav.customers', icon: '🏢' },
+      { path: '/tags', labelKey: 'nav.tags', icon: '🏷️' },
+      { path: '/contacts', labelKey: 'nav.contacts', icon: '👤' },
+    ],
+  },
+  {
+    labelKey: 'nav.group.sales',
+    items: [
+      { path: '/pipeline', labelKey: 'nav.pipeline', icon: '🔀' },
+      { path: '/deals', labelKey: 'nav.deals', icon: '💰' },
+      { path: '/quotes', labelKey: 'nav.quotes', icon: '📄' },
+      { path: '/products', labelKey: 'nav.products', icon: '📦' },
+    ],
+  },
+  {
+    labelKey: 'nav.group.operations',
+    items: [
+      { path: '/activities', labelKey: 'nav.activities', icon: '📋' },
+      { path: '/calendar', labelKey: 'nav.calendar', icon: '📅' },
+      { path: '/emails', labelKey: 'nav.emails', icon: '✉️' },
+    ],
+  },
+  {
+    labelKey: 'nav.group.analytics',
+    items: [
+      { path: '/reports', labelKey: 'nav.reports', icon: '📈' },
+      { path: '/audit-logs', labelKey: 'nav.auditLogs', icon: '🔍' },
+    ],
+  },
 ]
 
 const locales = ['en', 'zh', 'zh-TW', 'ja', 'ko']
@@ -76,34 +100,35 @@ function logout() {
         </button>
       </div>
       <nav class="sidebar-nav">
-        <router-link
-          v-for="item in navItems"
-          :key="item.path"
-          :to="item.path"
-          class="nav-item"
-          active-class="active"
-          :exact="item.path === '/'"
-        >
-          <span class="nav-icon">{{ item.icon }}</span>
-          <span v-if="!sidebarCollapsed" class="nav-label">{{ $t(item.labelKey) }}</span>
-        </router-link>
-        <router-link
-          to="/notifications"
-          class="nav-item"
-          active-class="active"
-        >
-          <span class="nav-icon notif-icon-wrap">🔔<span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span></span>
-          <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.notifications') }}</span>
-        </router-link>
-        <router-link
-          v-if="auth.isAdmin()"
-          to="/users"
-          class="nav-item"
-          active-class="active"
-        >
-          <span class="nav-icon">👥</span>
-          <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.users') }}</span>
-        </router-link>
+        <div v-for="group in navGroups" :key="group.labelKey" class="nav-group">
+          <div v-if="!sidebarCollapsed" class="nav-group-label">{{ $t(group.labelKey) }}</div>
+          <router-link
+            v-for="item in group.items"
+            :key="item.path"
+            :to="item.path"
+            class="nav-item"
+            active-class="active"
+            :exact="item.path === '/'"
+          >
+            <span class="nav-icon">{{ item.icon }}</span>
+            <span v-if="!sidebarCollapsed" class="nav-label">{{ $t(item.labelKey) }}</span>
+          </router-link>
+        </div>
+        <div class="nav-group">
+          <div v-if="!sidebarCollapsed" class="nav-group-label">{{ $t('nav.group.system') }}</div>
+          <router-link to="/workflows" class="nav-item" active-class="active">
+            <span class="nav-icon">⚡</span>
+            <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.workflows') }}</span>
+          </router-link>
+          <router-link to="/notifications" class="nav-item" active-class="active">
+            <span class="nav-icon notif-icon-wrap">🔔<span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span></span>
+            <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.notifications') }}</span>
+          </router-link>
+          <router-link v-if="auth.isAdmin()" to="/users" class="nav-item" active-class="active">
+            <span class="nav-icon">👥</span>
+            <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.users') }}</span>
+          </router-link>
+        </div>
       </nav>
       <div class="sidebar-footer">
         <div class="lang-select-wrapper">
@@ -186,6 +211,24 @@ function logout() {
   flex-direction: column;
   padding: 8px;
   gap: 2px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.nav-group {
+  margin-bottom: 4px;
+}
+
+.nav-group-label {
+  padding: 10px 16px 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-item {

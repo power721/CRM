@@ -6,13 +6,17 @@ import cn.har01d.crm.entity.Notification;
 import cn.har01d.crm.repository.CustomerRepository;
 import cn.har01d.crm.repository.DealRepository;
 import cn.har01d.crm.service.NotificationService;
+import cn.har01d.crm.service.WorkflowService;
+import cn.har01d.crm.entity.WorkflowRule;
 import cn.har01d.crm.vo.DealVO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/deals")
@@ -21,11 +25,13 @@ public class DealController {
     private final DealRepository repository;
     private final CustomerRepository customerRepository;
     private final NotificationService notificationService;
+    private final WorkflowService workflowService;
 
-    public DealController(DealRepository repository, CustomerRepository customerRepository, NotificationService notificationService) {
+    public DealController(DealRepository repository, CustomerRepository customerRepository, NotificationService notificationService, WorkflowService workflowService) {
         this.repository = repository;
         this.customerRepository = customerRepository;
         this.notificationService = notificationService;
+        this.workflowService = workflowService;
     }
 
     @GetMapping
@@ -66,6 +72,13 @@ public class DealController {
                 "New Deal: " + saved.getTitle(),
                 "A new deal '" + saved.getTitle() + "' has been created.",
                 "/deals");
+        Map<String, Object> ctx = new HashMap<>();
+        ctx.put("entityType", "deal");
+        ctx.put("entityId", saved.getId());
+        ctx.put("entityName", saved.getTitle());
+        ctx.put("stage", saved.getStage().name());
+        if (saved.getCustomer() != null) ctx.put("customerId", saved.getCustomer().getId());
+        workflowService.fireTrigger(WorkflowRule.TriggerType.DEAL_CREATED, ctx);
         return DealVO.from(saved);
     }
 
@@ -93,6 +106,14 @@ public class DealController {
                         "Deal Updated: " + saved.getTitle(),
                         "Deal '" + saved.getTitle() + "' stage changed from " + oldStage + " to " + saved.getStage(),
                         "/deals");
+                Map<String, Object> ctx = new HashMap<>();
+                ctx.put("entityType", "deal");
+                ctx.put("entityId", saved.getId());
+                ctx.put("entityName", saved.getTitle());
+                ctx.put("oldStage", oldStage.name());
+                ctx.put("newStage", saved.getStage().name());
+                if (saved.getCustomer() != null) ctx.put("customerId", saved.getCustomer().getId());
+                workflowService.fireTrigger(WorkflowRule.TriggerType.DEAL_STAGE_CHANGED, ctx);
             }
             return ResponseEntity.ok(DealVO.from(saved));
         }).orElse(ResponseEntity.notFound().build());

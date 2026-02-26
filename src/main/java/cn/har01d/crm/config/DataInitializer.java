@@ -23,6 +23,7 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ProductRepository productRepository;
+    private final WorkflowRuleRepository workflowRuleRepository;
 
     public DataInitializer(CustomerRepository customerRepository,
                            ContactRepository contactRepository,
@@ -31,7 +32,8 @@ public class DataInitializer implements CommandLineRunner {
                            RoleRepository roleRepository,
                            UserRepository userRepository,
                            PasswordEncoder passwordEncoder,
-                           ProductRepository productRepository) {
+                           ProductRepository productRepository,
+                           WorkflowRuleRepository workflowRuleRepository) {
         this.customerRepository = customerRepository;
         this.contactRepository = contactRepository;
         this.dealRepository = dealRepository;
@@ -40,12 +42,14 @@ public class DataInitializer implements CommandLineRunner {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.productRepository = productRepository;
+        this.workflowRuleRepository = workflowRuleRepository;
     }
 
     @Override
     public void run(String... args) {
         initRolesAndUsers();
         initProducts();
+        initWorkflowRules();
         if (customerRepository.count() > 0) return;
 
         Customer c1 = new Customer();
@@ -274,5 +278,56 @@ public class DataInitializer implements CommandLineRunner {
             user.setRoles(new HashSet<>(Set.of(userRole)));
             userRepository.save(user);
         }
+    }
+
+    private void initWorkflowRules() {
+        if (workflowRuleRepository.count() > 0) return;
+
+        WorkflowRule r1 = new WorkflowRule();
+        r1.setName("New Customer Follow-up");
+        r1.setDescription("Auto-create a follow-up task when a new customer is created");
+        r1.setTriggerType(WorkflowRule.TriggerType.CUSTOMER_CREATED);
+        r1.setActionType(WorkflowRule.ActionType.CREATE_ACTIVITY);
+        r1.setActionConfig("{\"subject\":\"Follow up with ${entityName}\",\"type\":\"TASK\",\"description\":\"Initial follow-up with new customer ${entityName}\",\"dueDays\":\"3\"}");
+        r1.setEnabled(true);
+        workflowRuleRepository.save(r1);
+
+        WorkflowRule r2 = new WorkflowRule();
+        r2.setName("Deal Won Notification");
+        r2.setDescription("Notify all managers when a deal is won");
+        r2.setTriggerType(WorkflowRule.TriggerType.DEAL_STAGE_CHANGED);
+        r2.setConditionConfig("{\"field\":\"newStage\",\"operator\":\"equals\",\"value\":\"CLOSED_WON\"}");
+        r2.setActionType(WorkflowRule.ActionType.SEND_NOTIFICATION);
+        r2.setActionConfig("{\"title\":\"Deal Won: ${entityName}\",\"message\":\"Congratulations! Deal ${entityName} has been closed won.\",\"target\":\"all_managers\",\"link\":\"/deals\"}");
+        r2.setEnabled(true);
+        workflowRuleRepository.save(r2);
+
+        WorkflowRule r3 = new WorkflowRule();
+        r3.setName("Customer Upgraded to CUSTOMER");
+        r3.setDescription("Auto-create onboarding task when a lead/prospect becomes a customer");
+        r3.setTriggerType(WorkflowRule.TriggerType.CUSTOMER_STATUS_CHANGED);
+        r3.setConditionConfig("{\"field\":\"newStatus\",\"operator\":\"equals\",\"value\":\"CUSTOMER\"}");
+        r3.setActionType(WorkflowRule.ActionType.CREATE_ACTIVITY);
+        r3.setActionConfig("{\"subject\":\"Onboarding: ${entityName}\",\"type\":\"TASK\",\"description\":\"Start onboarding process for ${entityName}\",\"dueDays\":\"1\"}");
+        r3.setEnabled(true);
+        workflowRuleRepository.save(r3);
+
+        WorkflowRule r4 = new WorkflowRule();
+        r4.setName("Overdue Activity Reminder");
+        r4.setDescription("Send notification when activities are overdue");
+        r4.setTriggerType(WorkflowRule.TriggerType.ACTIVITY_OVERDUE);
+        r4.setActionType(WorkflowRule.ActionType.SEND_NOTIFICATION);
+        r4.setActionConfig("{\"title\":\"Overdue: ${entityName}\",\"message\":\"Activity ${entityName} is overdue. Please complete it ASAP.\",\"target\":\"all_managers\",\"link\":\"/activities\"}");
+        r4.setEnabled(true);
+        workflowRuleRepository.save(r4);
+
+        WorkflowRule r5 = new WorkflowRule();
+        r5.setName("Quote Expired Notification");
+        r5.setDescription("Notify managers when a quote expires");
+        r5.setTriggerType(WorkflowRule.TriggerType.QUOTE_EXPIRED);
+        r5.setActionType(WorkflowRule.ActionType.SEND_NOTIFICATION);
+        r5.setActionConfig("{\"title\":\"Quote Expired: ${entityName}\",\"message\":\"Quote ${entityName} has expired.\",\"target\":\"all_managers\",\"link\":\"/quotes\"}");
+        r5.setEnabled(true);
+        workflowRuleRepository.save(r5);
     }
 }

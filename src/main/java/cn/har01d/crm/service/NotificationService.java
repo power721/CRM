@@ -50,6 +50,10 @@ public class NotificationService {
         return n;
     }
 
+    public Notification createNotification(User recipient, Notification.NotificationType type, String title, String message, String link) {
+        return create(type, title, message, link, recipient);
+    }
+
     public void notifyAllManagers(Notification.NotificationType type, String title, String message, String link) {
         userRepository.findAll().stream()
                 .filter(u -> u.getRoles().stream().anyMatch(r ->

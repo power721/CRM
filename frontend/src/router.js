@@ -16,6 +16,8 @@ import Products from './views/Products.vue'
 import ProductForm from './views/ProductForm.vue'
 import Quotes from './views/Quotes.vue'
 import QuoteForm from './views/QuoteForm.vue'
+import WorkflowRules from './views/WorkflowRules.vue'
+import WorkflowRuleForm from './views/WorkflowRuleForm.vue'
 
 const routes = [
   { path: '/login', name: 'Login', component: Login, meta: { public: true } },
@@ -38,6 +40,9 @@ const routes = [
   { path: '/quotes', name: 'Quotes', component: Quotes },
   { path: '/quotes/new', name: 'NewQuote', component: QuoteForm },
   { path: '/quotes/:id/edit', name: 'EditQuote', component: QuoteForm },
+  { path: '/workflows', name: 'WorkflowRules', component: WorkflowRules },
+  { path: '/workflows/new', name: 'NewWorkflowRule', component: WorkflowRuleForm, meta: { requiresAdmin: true } },
+  { path: '/workflows/:id/edit', name: 'EditWorkflowRule', component: WorkflowRuleForm, meta: { requiresAdmin: true } },
   { path: '/notifications', name: 'Notifications', component: Notifications },
   { path: '/users', name: 'Users', component: Users, meta: { requiresAdmin: true } },
 ]

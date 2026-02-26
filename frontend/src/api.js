@@ -98,6 +98,14 @@ export default {
   downloadAttachment(id) { return api.get(`/attachments/${id}/download`, { responseType: 'blob' }) },
   deleteAttachment(id) { return api.delete(`/attachments/${id}`) },
 
+  // Workflows
+  getWorkflowRules() { return api.get('/workflows') },
+  getWorkflowRule(id) { return api.get(`/workflows/${id}`) },
+  createWorkflowRule(data) { return api.post('/workflows', data) },
+  updateWorkflowRule(id, data) { return api.put(`/workflows/${id}`, data) },
+  toggleWorkflowRule(id) { return api.put(`/workflows/${id}/toggle`) },
+  deleteWorkflowRule(id) { return api.delete(`/workflows/${id}`) },
+
   // Notifications
   getNotifications(unreadOnly = false) { return api.get('/notifications', { params: { unreadOnly } }) },
   getUnreadCount() { return api.get('/notifications/count') },

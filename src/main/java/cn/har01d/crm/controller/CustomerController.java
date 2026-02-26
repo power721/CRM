@@ -5,6 +5,8 @@ import cn.har01d.crm.entity.Customer;
 import cn.har01d.crm.entity.Notification;
 import cn.har01d.crm.repository.CustomerRepository;
 import cn.har01d.crm.service.NotificationService;
+import cn.har01d.crm.service.WorkflowService;
+import cn.har01d.crm.entity.WorkflowRule;
 import cn.har01d.crm.vo.CustomerVO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +14,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -19,10 +22,12 @@ public class CustomerController {
 
     private final CustomerRepository repository;
     private final NotificationService notificationService;
+    private final WorkflowService workflowService;
 
-    public CustomerController(CustomerRepository repository, NotificationService notificationService) {
+    public CustomerController(CustomerRepository repository, NotificationService notificationService, WorkflowService workflowService) {
         this.repository = repository;
         this.notificationService = notificationService;
+        this.workflowService = workflowService;
     }
 
     @GetMapping
@@ -63,6 +68,10 @@ public class CustomerController {
                 "New Customer: " + saved.getName(),
                 "A new customer '" + saved.getName() + "' has been created.",
                 "/customers");
+        workflowService.fireTrigger(WorkflowRule.TriggerType.CUSTOMER_CREATED, Map.of(
+                "entityType", "customer", "entityId", saved.getId(),
+                "entityName", saved.getName(), "customerId", saved.getId(),
+                "status", saved.getStatus().name()));
         return CustomerVO.from(saved);
     }
 
@@ -85,6 +94,10 @@ public class CustomerController {
                         "Customer Status Changed: " + saved.getName(),
                         "Customer '" + saved.getName() + "' status changed from " + oldStatus + " to " + saved.getStatus(),
                         "/customers");
+                workflowService.fireTrigger(WorkflowRule.TriggerType.CUSTOMER_STATUS_CHANGED, Map.of(
+                        "entityType", "customer", "entityId", saved.getId(),
+                        "entityName", saved.getName(), "customerId", saved.getId(),
+                        "oldStatus", oldStatus.name(), "newStatus", saved.getStatus().name()));
             }
             return ResponseEntity.ok(CustomerVO.from(saved));
         }).orElse(ResponseEntity.notFound().build());

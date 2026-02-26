@@ -26,6 +26,7 @@ const navGroups = [
   {
     labelKey: 'nav.group.crm',
     items: [
+      { path: '/leads', labelKey: 'nav.leads', icon: '🎯' },
       { path: '/customers', labelKey: 'nav.customers', icon: '🏢' },
       { path: '/follow-ups', labelKey: 'nav.followUps', icon: '📝' },
       { path: '/pool', labelKey: 'nav.pool', icon: '🌊' },
@@ -38,6 +39,7 @@ const navGroups = [
     items: [
       { path: '/pipeline', labelKey: 'nav.pipeline', icon: '🔀' },
       { path: '/deals', labelKey: 'nav.deals', icon: '💰' },
+      { path: '/forecast', labelKey: 'nav.forecast', icon: '📈' },
       { path: '/quotes', labelKey: 'nav.quotes', icon: '📄' },
       { path: '/contracts', labelKey: 'nav.contracts', icon: '📝' },
       { path: '/payments', labelKey: 'nav.payments', icon: '💳' },

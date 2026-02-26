@@ -21,6 +21,7 @@ const form = ref({
   stage: 'QUALIFICATION',
   customerId: null,
   expectedCloseDate: '',
+  probability: null,
   description: ''
 })
 
@@ -36,7 +37,7 @@ onMounted(async () => {
     try {
       const res = await api.getDeal(route.params.id)
       const d = res.data
-      form.value = { title: d.title, amount: d.amount, stage: d.stage, customerId: d.customer?.id || null, expectedCloseDate: d.expectedCloseDate || '', description: d.description || '' }
+      form.value = { title: d.title, amount: d.amount, stage: d.stage, customerId: d.customer?.id || null, expectedCloseDate: d.expectedCloseDate || '', probability: d.probability, description: d.description || '' }
     } catch (e) {
       console.error('Failed to load deal', e)
     }
@@ -97,9 +98,15 @@ async function save() {
           </div>
         </div>
 
-        <div class="form-group">
-          <label>{{ $t('deals.expectedCloseDate') }}</label>
-          <input v-model="form.expectedCloseDate" type="date" class="form-control" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{ $t('deals.expectedCloseDate') }}</label>
+            <input v-model="form.expectedCloseDate" type="date" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>{{ $t('deals.probability') }} (%)</label>
+            <input v-model.number="form.probability" type="number" min="0" max="100" step="5" class="form-control" :placeholder="$t('deals.probabilityHint')" />
+          </div>
         </div>
 
         <div class="form-group">

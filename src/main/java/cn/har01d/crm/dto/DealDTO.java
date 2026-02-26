@@ -12,5 +12,6 @@ public record DealDTO(
         Deal.DealStage stage,
         Long customerId,
         LocalDate expectedCloseDate,
+        Integer probability,
         String description
 ) {}

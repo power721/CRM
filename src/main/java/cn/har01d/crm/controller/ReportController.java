@@ -29,4 +29,9 @@ public class ReportController {
     public Map<String, Object> conversion() {
         return reportService.getConversionAnalysis();
     }
+
+    @GetMapping("/forecast")
+    public Map<String, Object> forecast() {
+        return reportService.getSalesForecast();
+    }
 }

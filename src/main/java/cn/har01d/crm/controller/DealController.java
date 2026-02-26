@@ -69,6 +69,7 @@ public class DealController {
             customerRepository.findById(dto.customerId()).ifPresent(deal::setCustomer);
         }
         deal.setExpectedCloseDate(dto.expectedCloseDate());
+        deal.setProbability(dto.probability());
         deal.setDescription(dto.description());
         Deal saved = repository.save(deal);
         notificationService.notifyAllManagers(Notification.NotificationType.DEAL_CREATED,
@@ -99,6 +100,7 @@ public class DealController {
                 existing.setCustomer(null);
             }
             existing.setExpectedCloseDate(dto.expectedCloseDate());
+            existing.setProbability(dto.probability());
             existing.setDescription(dto.description());
             Deal saved = repository.save(existing);
             if (oldStage != saved.getStage()) {

@@ -27,6 +27,8 @@ public class Deal {
 
     private LocalDate expectedCloseDate;
 
+    private Integer probability; // 0-100 win probability percentage
+
     @Column(length = 1000)
     private String description;
 
@@ -60,6 +62,8 @@ public class Deal {
     public void setCustomer(Customer customer) { this.customer = customer; }
     public LocalDate getExpectedCloseDate() { return expectedCloseDate; }
     public void setExpectedCloseDate(LocalDate expectedCloseDate) { this.expectedCloseDate = expectedCloseDate; }
+    public Integer getProbability() { return probability; }
+    public void setProbability(Integer probability) { this.probability = probability; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
     public LocalDateTime getCreatedAt() { return createdAt; }

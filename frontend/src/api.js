@@ -167,6 +167,16 @@ export default {
   getEmailLogs() { return api.get('/emails/logs') },
   getEmailLogsByEntity(entityType, entityId) { return api.get('/emails/logs/entity', { params: { entityType, entityId } }) },
 
+  // Leads
+  getLeads(params) { return api.get('/leads', { params }) },
+  getLead(id) { return api.get(`/leads/${id}`) },
+  createLead(data) { return api.post('/leads', data) },
+  updateLead(id, data) { return api.put(`/leads/${id}`, data) },
+  deleteLead(id) { return api.delete(`/leads/${id}`) },
+  checkLeadDuplicate(id) { return api.post(`/leads/${id}/check-duplicate`) },
+  convertLead(id, data) { return api.post(`/leads/${id}/convert`, data) },
+  updateLeadScore(id, score) { return api.put(`/leads/${id}/score`, { score }) },
+
   // Follow-up Records
   getFollowUpRecords(params) { return api.get('/follow-up-records', { params }) },
   getFollowUpRecordsByCustomer(customerId) { return api.get(`/follow-up-records/customer/${customerId}`) },
@@ -192,6 +202,7 @@ export default {
   getSalesTrends(months = 12) { return api.get('/reports/sales-trends', { params: { months } }) },
   getPerformanceReport() { return api.get('/reports/performance') },
   getConversionAnalysis() { return api.get('/reports/conversion') },
+  getSalesForecast() { return api.get('/reports/forecast') },
 
   // Import/Export
   exportCsv(entity) { return api.get(`/import-export/export/${entity}/csv`, { responseType: 'blob' }) },

@@ -28,6 +28,9 @@ import Tags from './views/Tags.vue'
 import SeaPool from './views/SeaPool.vue'
 import CustomerDetail from './views/CustomerDetail.vue'
 import FollowUps from './views/FollowUps.vue'
+import Leads from './views/Leads.vue'
+import LeadForm from './views/LeadForm.vue'
+import SalesForecast from './views/SalesForecast.vue'
 import Contracts from './views/Contracts.vue'
 import ContractForm from './views/ContractForm.vue'
 import Payments from './views/Payments.vue'
@@ -41,6 +44,10 @@ const routes = [
   { path: '/customers/:id/edit', name: 'EditCustomer', component: CustomerForm },
   { path: '/customers/:id/detail', name: 'CustomerDetail', component: CustomerDetail },
   { path: '/follow-ups', name: 'FollowUps', component: FollowUps },
+  { path: '/leads', name: 'Leads', component: Leads },
+  { path: '/leads/new', name: 'NewLead', component: LeadForm },
+  { path: '/leads/:id/edit', name: 'EditLead', component: LeadForm },
+  { path: '/forecast', name: 'SalesForecast', component: SalesForecast },
   { path: '/tags', name: 'Tags', component: Tags },
   { path: '/pool', name: 'SeaPool', component: SeaPool },
   { path: '/contacts', name: 'Contacts', component: Contacts },

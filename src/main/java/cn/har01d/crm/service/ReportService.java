@@ -199,6 +199,95 @@ public class ReportService {
         return m;
     }
 
+    public Map<String, Object> getSalesForecast() {
+        List<Deal> allDeals = dealRepository.findAll();
+        List<Deal> openDeals = allDeals.stream()
+                .filter(d -> d.getStage() != Deal.DealStage.CLOSED_WON && d.getStage() != Deal.DealStage.CLOSED_LOST)
+                .toList();
+
+        BigDecimal totalPipeline = BigDecimal.ZERO;
+        BigDecimal weightedPipeline = BigDecimal.ZERO;
+
+        Map<String, BigDecimal> forecastByStage = new LinkedHashMap<>();
+        Map<String, BigDecimal> weightedByStage = new LinkedHashMap<>();
+        Map<String, Long> countByStage = new LinkedHashMap<>();
+
+        for (Deal.DealStage stage : List.of(Deal.DealStage.QUALIFICATION, Deal.DealStage.PROPOSAL, Deal.DealStage.NEGOTIATION)) {
+            forecastByStage.put(stage.name(), BigDecimal.ZERO);
+            weightedByStage.put(stage.name(), BigDecimal.ZERO);
+            countByStage.put(stage.name(), 0L);
+        }
+
+        // Monthly forecast
+        Map<String, BigDecimal> monthlyForecast = new LinkedHashMap<>();
+        Map<String, BigDecimal> monthlyWeighted = new LinkedHashMap<>();
+        LocalDate now = LocalDate.now();
+        for (int i = 0; i < 6; i++) {
+            YearMonth ym = YearMonth.from(now.plusMonths(i));
+            monthlyForecast.put(ym.toString(), BigDecimal.ZERO);
+            monthlyWeighted.put(ym.toString(), BigDecimal.ZERO);
+        }
+
+        for (Deal deal : openDeals) {
+            BigDecimal amt = deal.getAmount() != null ? deal.getAmount() : BigDecimal.ZERO;
+            totalPipeline = totalPipeline.add(amt);
+
+            int prob = deal.getProbability() != null ? deal.getProbability() : getDefaultProbability(deal.getStage());
+            BigDecimal weighted = amt.multiply(BigDecimal.valueOf(prob)).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+            weightedPipeline = weightedPipeline.add(weighted);
+
+            String stageName = deal.getStage().name();
+            forecastByStage.merge(stageName, amt, BigDecimal::add);
+            weightedByStage.merge(stageName, weighted, BigDecimal::add);
+            countByStage.merge(stageName, 1L, Long::sum);
+
+            if (deal.getExpectedCloseDate() != null) {
+                YearMonth closeMonth = YearMonth.from(deal.getExpectedCloseDate());
+                String key = closeMonth.toString();
+                if (monthlyForecast.containsKey(key)) {
+                    monthlyForecast.merge(key, amt, BigDecimal::add);
+                    monthlyWeighted.merge(key, weighted, BigDecimal::add);
+                }
+            }
+        }
+
+        // Win rate for conversion estimation
+        long totalClosed = allDeals.stream()
+                .filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON || d.getStage() == Deal.DealStage.CLOSED_LOST)
+                .count();
+        long wonCount = allDeals.stream().filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON).count();
+        double historicalWinRate = totalClosed > 0 ? (double) wonCount / totalClosed * 100 : 0;
+
+        BigDecimal totalWon = allDeals.stream()
+                .filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON)
+                .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("totalPipeline", totalPipeline);
+        result.put("weightedPipeline", weightedPipeline);
+        result.put("openDeals", openDeals.size());
+        result.put("forecastByStage", forecastByStage);
+        result.put("weightedByStage", weightedByStage);
+        result.put("countByStage", countByStage);
+        result.put("monthlyForecast", monthlyForecast);
+        result.put("monthlyWeighted", monthlyWeighted);
+        result.put("historicalWinRate", round(historicalWinRate));
+        result.put("totalWon", totalWon);
+        result.put("wonCount", wonCount);
+        return result;
+    }
+
+    private int getDefaultProbability(Deal.DealStage stage) {
+        return switch (stage) {
+            case QUALIFICATION -> 20;
+            case PROPOSAL -> 50;
+            case NEGOTIATION -> 75;
+            case CLOSED_WON -> 100;
+            case CLOSED_LOST -> 0;
+        };
+    }
+
     private double round(double val) {
         return Math.round(val * 10.0) / 10.0;
     }

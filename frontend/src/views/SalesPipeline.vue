@@ -151,6 +151,7 @@ onMounted(load)
           >
             <div class="card-title">{{ deal.title }}</div>
             <div class="card-amount">{{ formatCurrency(deal.amount) }}</div>
+            <div class="card-prob" v-if="deal.probability != null"><span class="prob-bar" :style="{ width: deal.probability + '%' }"></span>{{ deal.probability }}%</div>
             <div class="card-customer" v-if="deal.customer">{{ deal.customer.name }}</div>
             <div class="card-date" v-if="deal.expectedCloseDate">{{ deal.expectedCloseDate }}</div>
             <div class="card-actions">
@@ -306,6 +307,22 @@ onMounted(load)
 .card-customer {
   font-size: 0.8rem;
   color: #94a3b8;
+}
+
+.card-prob {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-bottom: 4px;
+  position: relative;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  padding: 2px 6px;
+  overflow: hidden;
+}
+.prob-bar {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: rgba(59, 130, 246, 0.15);
+  border-radius: 4px;
 }
 
 .card-date {

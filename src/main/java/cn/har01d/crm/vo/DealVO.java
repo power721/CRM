@@ -13,6 +13,8 @@ public record DealVO(
         Deal.DealStage stage,
         CustomerRef customer,
         LocalDate expectedCloseDate,
+        Integer probability,
+        BigDecimal weightedAmount,
         String description,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
@@ -22,8 +24,12 @@ public record DealVO(
     public static DealVO from(Deal d) {
         CustomerRef ref = d.getCustomer() != null
                 ? new CustomerRef(d.getCustomer().getId(), d.getCustomer().getName()) : null;
+        BigDecimal weighted = null;
+        if (d.getAmount() != null && d.getProbability() != null) {
+            weighted = d.getAmount().multiply(BigDecimal.valueOf(d.getProbability())).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
+        }
         return new DealVO(d.getId(), d.getTitle(), d.getAmount(), d.getStage(),
-                ref, d.getExpectedCloseDate(), d.getDescription(),
-                d.getCreatedAt(), d.getUpdatedAt());
+                ref, d.getExpectedCloseDate(), d.getProbability(), weighted,
+                d.getDescription(), d.getCreatedAt(), d.getUpdatedAt());
     }
 }

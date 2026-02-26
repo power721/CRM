@@ -16,35 +16,6 @@ let pollTimer = null
 
 const isLoginPage = computed(() => route.path === '/login')
 
-function toggleMobileMenu() {
-  mobileMenuOpen.value = !mobileMenuOpen.value
-}
-
-function closeMobileMenu() {
-  mobileMenuOpen.value = false
-}
-
-router.afterEach(() => {
-  mobileMenuOpen.value = false
-})
-
-async function fetchUnreadCount() {
-  if (!auth.isLoggedIn) return
-  try {
-    const res = await api.getUnreadCount()
-    unreadCount.value = res.data.count
-  } catch (e) { /* ignore */ }
-}
-
-onMounted(() => {
-  fetchUnreadCount()
-  pollTimer = setInterval(fetchUnreadCount, 30000)
-})
-
-onUnmounted(() => {
-  if (pollTimer) clearInterval(pollTimer)
-})
-
 const navGroups = [
   {
     labelKey: 'nav.group.overview',
@@ -89,6 +60,63 @@ const navGroups = [
   },
 ]
 
+const savedExpanded = JSON.parse(localStorage.getItem('crm-nav-expanded') || 'null')
+const expandedGroups = ref(savedExpanded || { 'nav.group.overview': true })
+
+function toggleGroup(key) {
+  expandedGroups.value[key] = !expandedGroups.value[key]
+  localStorage.setItem('crm-nav-expanded', JSON.stringify(expandedGroups.value))
+}
+
+function isGroupExpanded(key) {
+  return !!expandedGroups.value[key]
+}
+
+function autoExpandActiveGroup() {
+  const path = route.path
+  for (const group of navGroups) {
+    if (group.items.some(item => path === item.path || (item.path !== '/' && path.startsWith(item.path)))) {
+      expandedGroups.value[group.labelKey] = true
+    }
+  }
+  const systemPaths = ['/workflows', '/notifications', '/users']
+  if (systemPaths.some(p => path.startsWith(p))) {
+    expandedGroups.value['nav.group.system'] = true
+  }
+  localStorage.setItem('crm-nav-expanded', JSON.stringify(expandedGroups.value))
+}
+
+function toggleMobileMenu() {
+  mobileMenuOpen.value = !mobileMenuOpen.value
+}
+
+function closeMobileMenu() {
+  mobileMenuOpen.value = false
+}
+
+async function fetchUnreadCount() {
+  if (!auth.isLoggedIn) return
+  try {
+    const res = await api.getUnreadCount()
+    unreadCount.value = res.data.count
+  } catch (e) { /* ignore */ }
+}
+
+onMounted(() => {
+  fetchUnreadCount()
+  pollTimer = setInterval(fetchUnreadCount, 30000)
+  autoExpandActiveGroup()
+})
+
+router.afterEach(() => {
+  mobileMenuOpen.value = false
+  autoExpandActiveGroup()
+})
+
+onUnmounted(() => {
+  if (pollTimer) clearInterval(pollTimer)
+})
+
 const locales = ['en', 'zh', 'zh-TW', 'ja', 'ko']
 const localeLabels = { en: 'English', zh: '简体中文', 'zh-TW': '繁體中文', ja: '日本語', ko: '한국어' }
 
@@ -119,33 +147,47 @@ function logout() {
       </div>
       <nav class="sidebar-nav">
         <div v-for="group in navGroups" :key="group.labelKey" class="nav-group">
-          <div v-if="!sidebarCollapsed" class="nav-group-label">{{ $t(group.labelKey) }}</div>
-          <router-link
-            v-for="item in group.items"
-            :key="item.path"
-            :to="item.path"
-            class="nav-item"
-            active-class="active"
-            :exact="item.path === '/'"
-          >
-            <span class="nav-icon">{{ item.icon }}</span>
-            <span v-if="!sidebarCollapsed" class="nav-label">{{ $t(item.labelKey) }}</span>
-          </router-link>
+          <div v-if="!sidebarCollapsed" class="nav-group-label" @click="toggleGroup(group.labelKey)">
+            <span>{{ $t(group.labelKey) }}</span>
+            <span class="group-arrow" :class="{ expanded: isGroupExpanded(group.labelKey) }">&#9656;</span>
+          </div>
+          <div class="nav-group-items" :class="{ collapsed: !sidebarCollapsed && !isGroupExpanded(group.labelKey) }">
+            <div class="nav-group-inner">
+              <router-link
+                v-for="item in group.items"
+                :key="item.path"
+                :to="item.path"
+                class="nav-item"
+                active-class="active"
+                :exact="item.path === '/'"
+              >
+                <span class="nav-icon">{{ item.icon }}</span>
+                <span v-if="!sidebarCollapsed" class="nav-label">{{ $t(item.labelKey) }}</span>
+              </router-link>
+            </div>
+          </div>
         </div>
         <div class="nav-group">
-          <div v-if="!sidebarCollapsed" class="nav-group-label">{{ $t('nav.group.system') }}</div>
-          <router-link to="/workflows" class="nav-item" active-class="active">
-            <span class="nav-icon">⚡</span>
-            <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.workflows') }}</span>
-          </router-link>
-          <router-link to="/notifications" class="nav-item" active-class="active">
-            <span class="nav-icon notif-icon-wrap">🔔<span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span></span>
-            <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.notifications') }}</span>
-          </router-link>
-          <router-link v-if="auth.isAdmin()" to="/users" class="nav-item" active-class="active">
-            <span class="nav-icon">👥</span>
-            <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.users') }}</span>
-          </router-link>
+          <div v-if="!sidebarCollapsed" class="nav-group-label" @click="toggleGroup('nav.group.system')">
+            <span>{{ $t('nav.group.system') }}</span>
+            <span class="group-arrow" :class="{ expanded: isGroupExpanded('nav.group.system') }">&#9656;</span>
+          </div>
+          <div class="nav-group-items" :class="{ collapsed: !sidebarCollapsed && !isGroupExpanded('nav.group.system') }">
+            <div class="nav-group-inner">
+              <router-link to="/workflows" class="nav-item" active-class="active">
+                <span class="nav-icon">⚡</span>
+                <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.workflows') }}</span>
+              </router-link>
+              <router-link to="/notifications" class="nav-item" active-class="active">
+                <span class="nav-icon notif-icon-wrap">🔔<span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span></span>
+                <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.notifications') }}</span>
+              </router-link>
+              <router-link v-if="auth.isAdmin()" to="/users" class="nav-item" active-class="active">
+                <span class="nav-icon">👥</span>
+                <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.users') }}</span>
+              </router-link>
+            </div>
+          </div>
         </div>
       </nav>
       <div class="sidebar-footer">
@@ -239,6 +281,9 @@ function logout() {
 }
 
 .nav-group-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 10px 16px 4px;
   font-size: 0.7rem;
   font-weight: 600;
@@ -248,6 +293,42 @@ function logout() {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 6px;
+  transition: color 0.15s;
+}
+
+.nav-group-label:hover {
+  color: #94a3b8;
+}
+
+.group-arrow {
+  font-size: 0.65rem;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.group-arrow.expanded {
+  transform: rotate(90deg);
+}
+
+.nav-group-items {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.25s ease, opacity 0.2s ease;
+  opacity: 1;
+  overflow: hidden;
+}
+
+.nav-group-items.collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.nav-group-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .nav-item {

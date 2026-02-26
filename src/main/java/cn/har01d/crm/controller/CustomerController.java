@@ -32,12 +32,15 @@ public class CustomerController {
 
     @GetMapping
     public List<CustomerVO> list(@RequestParam(required = false) String search,
-                                 @RequestParam(required = false) Customer.CustomerStatus status) {
+                                 @RequestParam(required = false) Customer.CustomerStatus status,
+                                 @RequestParam(required = false) Long tagId) {
         List<Customer> customers;
         if (search != null && !search.isBlank()) {
             customers = repository.findByNameContainingIgnoreCase(search);
         } else if (status != null) {
             customers = repository.findByStatus(status);
+        } else if (tagId != null) {
+            customers = repository.findByTagId(tagId);
         } else {
             customers = repository.findAll();
         }

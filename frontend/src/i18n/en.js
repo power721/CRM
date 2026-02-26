@@ -15,6 +15,7 @@ export default {
     emails: 'Email',
     calendar: 'Calendar',
     auditLogs: 'Audit Logs',
+    tags: 'Tags',
   },
   auth: {
     login: 'Login',
@@ -363,5 +364,18 @@ export default {
       SEND_EMAIL: 'Send Email',
       STAGE_CHANGE: 'Stage Change',
     },
+  },
+  tags: {
+    title: 'Customer Tags',
+    tags: 'Tags',
+    newTag: 'New Tag',
+    editTag: 'Edit Tag',
+    color: 'Color',
+    preview: 'Preview',
+    noTags: 'No tags yet',
+    allTags: 'All Tags',
+    addTag: 'Add Tag',
+    removeTag: 'Remove Tag',
+    manageTags: 'Manage Tags',
   },
 }

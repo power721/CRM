@@ -15,6 +15,7 @@ export default {
     emails: '郵件',
     calendar: '日曆',
     auditLogs: '審計日誌',
+    tags: '標籤',
   },
   auth: {
     login: '登入',
@@ -363,5 +364,18 @@ export default {
       SEND_EMAIL: '發送郵件',
       STAGE_CHANGE: '階段變更',
     },
+  },
+  tags: {
+    title: '客戶標籤',
+    tags: '標籤',
+    newTag: '新建標籤',
+    editTag: '編輯標籤',
+    color: '顏色',
+    preview: '預覽',
+    noTags: '暫無標籤',
+    allTags: '所有標籤',
+    addTag: '新增標籤',
+    removeTag: '移除標籤',
+    manageTags: '管理標籤',
   },
 }

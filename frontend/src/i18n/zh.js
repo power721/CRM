@@ -15,6 +15,7 @@ export default {
     emails: '邮件',
     calendar: '日历',
     auditLogs: '审计日志',
+    tags: '标签',
   },
   auth: {
     login: '登录',
@@ -363,5 +364,18 @@ export default {
       SEND_EMAIL: '发送邮件',
       STAGE_CHANGE: '阶段变更',
     },
+  },
+  tags: {
+    title: '客户标签',
+    tags: '标签',
+    newTag: '新建标签',
+    editTag: '编辑标签',
+    color: '颜色',
+    preview: '预览',
+    noTags: '暂无标签',
+    allTags: '所有标签',
+    addTag: '添加标签',
+    removeTag: '移除标签',
+    manageTags: '管理标签',
   },
 }

@@ -42,6 +42,15 @@ export default {
   updateCustomer(id, data) { return api.put(`/customers/${id}`, data) },
   deleteCustomer(id) { return api.delete(`/customers/${id}`) },
 
+  // Tags
+  getTags() { return api.get('/tags') },
+  getTag(id) { return api.get(`/tags/${id}`) },
+  createTag(data) { return api.post('/tags', data) },
+  updateTag(id, data) { return api.put(`/tags/${id}`, data) },
+  deleteTag(id) { return api.delete(`/tags/${id}`) },
+  addTagToCustomer(tagId, customerId) { return api.post(`/tags/${tagId}/customers/${customerId}`) },
+  removeTagFromCustomer(tagId, customerId) { return api.delete(`/tags/${tagId}/customers/${customerId}`) },
+
   // Contacts
   getContacts(params) { return api.get('/contacts', { params }) },
   getContact(id) { return api.get(`/contacts/${id}`) },

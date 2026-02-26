@@ -15,6 +15,7 @@ export default {
     emails: 'メール',
     calendar: 'カレンダー',
     auditLogs: '監査ログ',
+    tags: 'タグ',
   },
   auth: {
     login: 'ログイン',
@@ -363,5 +364,18 @@ export default {
       SEND_EMAIL: 'メール送信',
       STAGE_CHANGE: 'ステージ変更',
     },
+  },
+  tags: {
+    title: '顧客タグ',
+    tags: 'タグ',
+    newTag: '新規タグ',
+    editTag: 'タグ編集',
+    color: '色',
+    preview: 'プレビュー',
+    noTags: 'タグがありません',
+    allTags: 'すべてのタグ',
+    addTag: 'タグ追加',
+    removeTag: 'タグ削除',
+    manageTags: 'タグ管理',
   },
 }

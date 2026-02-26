@@ -15,6 +15,7 @@ export default {
     emails: '이메일',
     calendar: '캘린더',
     auditLogs: '감사 로그',
+    tags: '태그',
   },
   auth: {
     login: '로그인',
@@ -363,5 +364,18 @@ export default {
       SEND_EMAIL: '이메일 전송',
       STAGE_CHANGE: '단계 변경',
     },
+  },
+  tags: {
+    title: '고객 태그',
+    tags: '태그',
+    newTag: '새 태그',
+    editTag: '태그 편집',
+    color: '색상',
+    preview: '미리보기',
+    noTags: '태그가 없습니다',
+    allTags: '모든 태그',
+    addTag: '태그 추가',
+    removeTag: '태그 제거',
+    manageTags: '태그 관리',
   },
 }

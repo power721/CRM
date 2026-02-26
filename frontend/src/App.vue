@@ -34,6 +34,7 @@ onUnmounted(() => {
 const navItems = [
   { path: '/', labelKey: 'nav.dashboard', icon: '📊' },
   { path: '/customers', labelKey: 'nav.customers', icon: '🏢' },
+  { path: '/tags', labelKey: 'nav.tags', icon: '🏷️' },
   { path: '/contacts', labelKey: 'nav.contacts', icon: '👤' },
   { path: '/pipeline', labelKey: 'nav.pipeline', icon: '🔀' },
   { path: '/reports', labelKey: 'nav.reports', icon: '📈' },

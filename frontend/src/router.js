@@ -24,6 +24,7 @@ import Emails from './views/Emails.vue'
 import CalendarView from './views/CalendarView.vue'
 import EmailTemplateForm from './views/EmailTemplateForm.vue'
 import AuditLogs from './views/AuditLogs.vue'
+import Tags from './views/Tags.vue'
 
 const routes = [
   { path: '/login', name: 'Login', component: Login, meta: { public: true } },
@@ -31,6 +32,7 @@ const routes = [
   { path: '/customers', name: 'Customers', component: Customers },
   { path: '/customers/new', name: 'NewCustomer', component: CustomerForm },
   { path: '/customers/:id/edit', name: 'EditCustomer', component: CustomerForm },
+  { path: '/tags', name: 'Tags', component: Tags },
   { path: '/contacts', name: 'Contacts', component: Contacts },
   { path: '/contacts/new', name: 'NewContact', component: ContactForm },
   { path: '/contacts/:id/edit', name: 'EditContact', component: ContactForm },

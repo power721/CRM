@@ -70,6 +70,7 @@ async function handleLogin() {
   border-radius: 16px;
   padding: 40px;
   width: 400px;
+  max-width: calc(100vw - 32px);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 }
 

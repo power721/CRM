@@ -126,4 +126,29 @@ function goTo(p) {
   opacity: 0.3;
   cursor: not-allowed;
 }
+
+@media (max-width: 768px) {
+  .pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .page-info {
+    text-align: center;
+  }
+  .page-controls {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .page-btn {
+    min-width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
+  }
+  .size-select {
+    height: 28px;
+    font-size: 0.8rem;
+  }
+}
 </style>

@@ -98,6 +98,8 @@ function onFocus() {
 .global-search {
   position: relative;
   width: 320px;
+  max-width: 100%;
+  flex: 1;
 }
 .search-input-wrap {
   display: flex;

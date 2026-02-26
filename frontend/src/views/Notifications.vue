@@ -223,4 +223,18 @@ onMounted(load)
   background: #fef2f2;
   border-color: #ef4444;
 }
+
+@media (max-width: 768px) {
+  .header-actions {
+    flex-wrap: wrap;
+  }
+  .notification-item {
+    gap: 10px;
+    padding: 12px;
+  }
+  .notif-icon { font-size: 1.2rem; }
+  .notif-title { font-size: 0.9rem; }
+  .notif-message { font-size: 0.82rem; }
+  .notif-time { font-size: 0.75rem; }
+}
 </style>

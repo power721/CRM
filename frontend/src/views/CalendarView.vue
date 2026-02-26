@@ -366,4 +366,40 @@ function formatDateTime(date) {
   gap: 8px;
   justify-content: flex-end;
 }
+
+@media (max-width: 768px) {
+  .calendar-wrap { padding: 8px; }
+  .calendar-wrap :deep(.fc .fc-toolbar) {
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .calendar-wrap :deep(.fc .fc-toolbar-title) {
+    font-size: 1rem;
+    text-align: center;
+  }
+  .calendar-wrap :deep(.fc .fc-button) {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+  }
+  .calendar-wrap :deep(.fc .fc-col-header-cell) {
+    font-size: 0.7rem;
+  }
+  .calendar-wrap :deep(.fc .fc-daygrid-day-number) {
+    font-size: 0.75rem;
+    padding: 2px 4px;
+  }
+  .calendar-wrap :deep(.fc .fc-event) {
+    font-size: 0.7rem;
+    padding: 1px 4px;
+  }
+  .calendar-legend { gap: 8px; }
+  .legend-item { font-size: 0.75rem; }
+  .legend-dot { width: 10px; height: 10px; }
+
+  .modal-card { width: 100%; }
+  .modal-header { padding: 14px 16px 8px; }
+  .modal-body { padding: 8px 16px 14px; }
+  .detail-label { min-width: 60px; font-size: 0.8rem; }
+}
 </style>

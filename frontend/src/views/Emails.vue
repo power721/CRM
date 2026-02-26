@@ -294,4 +294,19 @@ function statusClass(status) {
 .badge-inactive { background: #fee2e2; color: #991b1b; }
 .badge-danger { background: #fee2e2; color: #991b1b; }
 .badge-warning { background: #fef3c7; color: #92400e; }
+
+@media (max-width: 768px) {
+  .tab-bar {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-bar button {
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .preview-box { padding: 10px; }
+  .preview-box pre { font-size: 0.8rem; }
+}
 </style>

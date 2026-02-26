@@ -10,10 +10,23 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const sidebarCollapsed = ref(false)
+const mobileMenuOpen = ref(false)
 const unreadCount = ref(0)
 let pollTimer = null
 
 const isLoginPage = computed(() => route.path === '/login')
+
+function toggleMobileMenu() {
+  mobileMenuOpen.value = !mobileMenuOpen.value
+}
+
+function closeMobileMenu() {
+  mobileMenuOpen.value = false
+}
+
+router.afterEach(() => {
+  mobileMenuOpen.value = false
+})
 
 async function fetchUnreadCount() {
   if (!auth.isLoggedIn) return
@@ -95,12 +108,14 @@ function logout() {
     <router-view />
   </div>
   <div v-else class="app-layout">
-    <aside class="sidebar" :class="{ collapsed: sidebarCollapsed }">
+    <div class="mobile-overlay" :class="{ visible: mobileMenuOpen }" @click="closeMobileMenu"></div>
+    <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
       <div class="sidebar-header">
         <h1 v-if="!sidebarCollapsed">CRM</h1>
-        <button class="toggle-btn" @click="sidebarCollapsed = !sidebarCollapsed">
+        <button class="toggle-btn desktop-only" @click="sidebarCollapsed = !sidebarCollapsed">
           {{ sidebarCollapsed ? '→' : '←' }}
         </button>
+        <button class="toggle-btn mobile-only" @click="closeMobileMenu">✕</button>
       </div>
       <nav class="sidebar-nav">
         <div v-for="group in navGroups" :key="group.labelKey" class="nav-group">
@@ -152,6 +167,7 @@ function logout() {
     </aside>
     <main class="main-content">
       <div class="main-header">
+        <button class="hamburger-btn mobile-only" @click="toggleMobileMenu">☰</button>
         <GlobalSearch />
       </div>
       <router-view />
@@ -368,5 +384,63 @@ function logout() {
 .lang-select option {
   background: #1e293b;
   color: #e2e8f0;
+}
+
+/* Mobile / Desktop visibility */
+.mobile-only { display: none; }
+.desktop-only { display: inline-flex; }
+
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.hamburger-btn {
+  background: none;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1.4rem;
+  padding: 6px 10px;
+  cursor: pointer;
+  color: #475569;
+  line-height: 1;
+}
+.hamburger-btn:hover { background: #e2e8f0; }
+
+@media (max-width: 768px) {
+  .mobile-only { display: inline-flex; }
+  .desktop-only { display: none; }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 999;
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  .sidebar.collapsed { width: 260px; transform: translateX(-100%); }
+  .sidebar.mobile-open { transform: translateX(0); }
+
+  .mobile-overlay { display: block; }
+  .mobile-overlay.visible { opacity: 1; pointer-events: auto; }
+
+  .main-content { padding: 12px; }
+
+  .main-header {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .sidebar-header h1 { display: block !important; }
+  .nav-group-label { display: block !important; }
+  .nav-label { display: inline !important; }
 }
 </style>

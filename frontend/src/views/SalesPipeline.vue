@@ -342,4 +342,33 @@ onMounted(load)
   color: #94a3b8;
   padding: 48px;
 }
+
+@media (max-width: 768px) {
+  .pipeline-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-card {
+    min-width: 0;
+    padding: 12px 14px;
+  }
+  .stat-value { font-size: 1.15rem; }
+  .stat-label { font-size: 0.75rem; }
+
+  .kanban-board {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 12px;
+    min-height: 400px;
+  }
+  .kanban-column {
+    min-width: 200px;
+    max-width: 240px;
+    flex-shrink: 0;
+  }
+  .card-title { font-size: 0.82rem; }
+  .card-amount { font-size: 0.9rem; }
+  .column-title { font-size: 0.82rem; }
+}
 </style>

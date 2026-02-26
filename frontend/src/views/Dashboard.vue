@@ -190,6 +190,21 @@ h3 {
 @media (max-width: 768px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .bar-label {
+    width: 70px;
+    font-size: 0.7rem;
+  }
+  .bar-track {
+    height: 20px;
+  }
+  .bar-count {
+    font-size: 0.8rem;
+    width: 24px;
+  }
+  h3 {
+    font-size: 1rem;
   }
 }
 </style>

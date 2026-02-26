@@ -272,3 +272,119 @@ select.form-control {
   font-size: 1.1rem;
   margin-bottom: 16px;
 }
+
+/* ===== Mobile Responsive ===== */
+@media (max-width: 768px) {
+  /* Page header: stack title and actions */
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .page-header h2 {
+    font-size: 1.25rem;
+  }
+
+  /* Cards: less padding */
+  .card {
+    padding: 14px;
+    border-radius: 10px;
+  }
+
+  /* Tables: horizontal scroll wrapper */
+  .data-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 10px 12px;
+    font-size: 0.82rem;
+  }
+
+  /* Actions column: wrap */
+  .actions {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  /* Forms: single column */
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+  .form-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Search bar: wrap */
+  .search-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .search-bar input {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  /* Stats grid: two columns on small screens */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat-card {
+    padding: 14px;
+  }
+  .stat-card .stat-value {
+    font-size: 1.35rem;
+  }
+  .stat-card .stat-label {
+    font-size: 0.7rem;
+  }
+
+  /* Buttons: slightly smaller */
+  .btn {
+    padding: 7px 12px;
+    font-size: 0.82rem;
+  }
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+  }
+
+  /* Badges: smaller */
+  .badge {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+  }
+
+  /* Empty state: less padding */
+  .empty-state {
+    padding: 24px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Very small screens: single column stats */
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header h2 {
+    font-size: 1.1rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+}

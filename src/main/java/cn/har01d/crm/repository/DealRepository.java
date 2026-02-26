@@ -9,6 +9,7 @@ import java.util.List;
 public interface DealRepository extends JpaRepository<Deal, Long> {
     List<Deal> findByCustomerId(Long customerId);
     List<Deal> findByStage(Deal.DealStage stage);
+    List<Deal> findByTitleContainingIgnoreCase(String title);
     long countByStage(Deal.DealStage stage);
 
     @Query("SELECT COALESCE(SUM(d.amount), 0) FROM Deal d WHERE d.stage = 'CLOSED_WON'")

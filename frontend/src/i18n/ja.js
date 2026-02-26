@@ -384,4 +384,18 @@ export default {
     add: '投稿',
     noComments: 'コメントがありません',
   },
+  globalSearch: {
+    placeholder: '顧客、商談、連絡先を検索...',
+    noResults: '結果が見つかりません',
+    advancedFilter: 'フィルター',
+    clearAll: 'すべてクリア',
+    allStatuses: 'すべてのステータス',
+    types: {
+      customer: '顧客',
+      contact: '連絡先',
+      deal: '商談',
+      activity: 'アクティビティ',
+      product: '製品',
+    },
+  },
 }

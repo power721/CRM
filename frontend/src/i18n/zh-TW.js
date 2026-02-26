@@ -384,4 +384,18 @@ export default {
     add: '發佈',
     noComments: '暫無評論',
   },
+  globalSearch: {
+    placeholder: '搜尋客戶、交易、聯絡人...',
+    noResults: '未找到結果',
+    advancedFilter: '篩選',
+    clearAll: '清除全部',
+    allStatuses: '所有狀態',
+    types: {
+      customer: '客戶',
+      contact: '聯絡人',
+      deal: '交易',
+      activity: '活動',
+      product: '產品',
+    },
+  },
 }

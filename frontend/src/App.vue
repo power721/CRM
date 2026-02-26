@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import auth from './auth.js'
 import api from './api.js'
+import GlobalSearch from './components/GlobalSearch.vue'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -122,6 +123,9 @@ function logout() {
       </div>
     </aside>
     <main class="main-content">
+      <div class="main-header">
+        <GlobalSearch />
+      </div>
       <router-view />
     </main>
   </div>
@@ -235,6 +239,12 @@ function logout() {
   background: #f1f5f9;
   padding: 24px;
   overflow-y: auto;
+}
+
+.main-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
 }
 
 .sidebar-footer {

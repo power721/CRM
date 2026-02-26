@@ -13,6 +13,9 @@ const search = ref('')
 const loading = ref(true)
 const allTags = ref([])
 const filterTagId = ref(null)
+const filterStatus = ref('')
+const filterIndustry = ref('')
+const showAdvanced = ref(false)
 const tagCustomerId = ref(null)
 const showTagPopup = ref(false)
 
@@ -21,7 +24,8 @@ async function load() {
   try {
     const params = {}
     if (search.value) params.search = search.value
-    else if (filterTagId.value) params.tagId = filterTagId.value
+    if (filterTagId.value) params.tagId = filterTagId.value
+    if (filterStatus.value) params.status = filterStatus.value
     const res = await api.getCustomers(params)
     customers.value = res.data
   } catch (e) {
@@ -39,7 +43,15 @@ async function loadTags() {
 }
 
 function onFilterTag() { load() }
-function clearTagFilter() { filterTagId.value = null; load() }
+function clearAllFilters() {
+  search.value = ''
+  filterTagId.value = null
+  filterStatus.value = ''
+  filterIndustry.value = ''
+  load()
+}
+
+const statuses = ['LEAD', 'PROSPECT', 'CUSTOMER', 'INACTIVE']
 
 function openTagPopup(customerId) {
   tagCustomerId.value = customerId
@@ -87,12 +99,19 @@ onMounted(() => { load(); loadTags() })
     <div class="card">
       <div class="search-bar">
         <input v-model="search" @keyup.enter="load" :placeholder="$t('customers.searchPlaceholder')" />
-        <select v-model="filterTagId" class="tag-filter" @change="onFilterTag">
+        <button class="btn btn-secondary" @click="load">{{ $t('common.search') }}</button>
+        <button class="btn btn-sm" @click="showAdvanced = !showAdvanced">{{ $t('globalSearch.advancedFilter') }}</button>
+        <button v-if="search || filterTagId || filterStatus" class="btn btn-sm" @click="clearAllFilters">{{ $t('globalSearch.clearAll') }}</button>
+      </div>
+      <div v-if="showAdvanced" class="advanced-filters">
+        <select v-model="filterStatus" class="form-control filter-input" @change="load">
+          <option value="">{{ $t('globalSearch.allStatuses') }}</option>
+          <option v-for="s in statuses" :key="s" :value="s">{{ $t('customers.status.' + s) }}</option>
+        </select>
+        <select v-model="filterTagId" class="form-control filter-input" @change="onFilterTag">
           <option :value="null">{{ $t('tags.allTags') }}</option>
           <option v-for="tag in allTags" :key="tag.id" :value="tag.id">{{ tag.name }}</option>
         </select>
-        <button class="btn btn-secondary" @click="load">{{ $t('common.search') }}</button>
-        <button v-if="filterTagId" class="btn btn-sm" @click="clearTagFilter">✕</button>
       </div>
 
       <table class="data-table" v-if="customers.length">
@@ -156,7 +175,13 @@ onMounted(() => { load(); loadTags() })
 </template>
 
 <style scoped>
-.tag-filter { max-width: 160px; }
+.advanced-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.filter-input { max-width: 180px; }
 .tags-cell { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .tag-badge {
   display: inline-flex;

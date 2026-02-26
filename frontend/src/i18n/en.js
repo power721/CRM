@@ -384,4 +384,18 @@ export default {
     add: 'Post',
     noComments: 'No comments yet',
   },
+  globalSearch: {
+    placeholder: 'Search customers, deals, contacts...',
+    noResults: 'No results found',
+    advancedFilter: 'Filters',
+    clearAll: 'Clear All',
+    allStatuses: 'All Statuses',
+    types: {
+      customer: 'Customer',
+      contact: 'Contact',
+      deal: 'Deal',
+      activity: 'Activity',
+      product: 'Product',
+    },
+  },
 }

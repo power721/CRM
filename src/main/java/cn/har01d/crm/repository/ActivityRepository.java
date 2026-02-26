@@ -10,4 +10,5 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     List<Activity> findByCompletedFalseOrderByDueDateAsc();
     List<Activity> findTop10ByOrderByCreatedAtDesc();
     List<Activity> findByDueDateBetween(LocalDateTime start, LocalDateTime end);
+    List<Activity> findBySubjectContainingIgnoreCase(String subject);
 }

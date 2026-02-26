@@ -384,4 +384,18 @@ export default {
     add: '发布',
     noComments: '暂无评论',
   },
+  globalSearch: {
+    placeholder: '搜索客户、交易、联系人...',
+    noResults: '未找到结果',
+    advancedFilter: '筛选',
+    clearAll: '清除全部',
+    allStatuses: '所有状态',
+    types: {
+      customer: '客户',
+      contact: '联系人',
+      deal: '交易',
+      activity: '活动',
+      product: '产品',
+    },
+  },
 }

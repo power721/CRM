@@ -35,6 +35,9 @@ export default {
   // Dashboard
   getDashboard() { return api.get('/dashboard') },
 
+  // Global Search
+  globalSearch(q) { return api.get('/search', { params: { q } }) },
+
   // Customers
   getCustomers(params) { return api.get('/customers', { params }) },
   getCustomer(id) { return api.get(`/customers/${id}`) },

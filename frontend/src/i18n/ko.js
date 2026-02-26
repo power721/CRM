@@ -384,4 +384,18 @@ export default {
     add: '등록',
     noComments: '댓글이 없습니다',
   },
+  globalSearch: {
+    placeholder: '고객, 거래, 연락처 검색...',
+    noResults: '결과가 없습니다',
+    advancedFilter: '필터',
+    clearAll: '모두 초기화',
+    allStatuses: '모든 상태',
+    types: {
+      customer: '고객',
+      contact: '연락처',
+      deal: '거래',
+      activity: '활동',
+      product: '제품',
+    },
+  },
 }

@@ -6,6 +6,8 @@ import cn.har01d.crm.repository.ContactRepository;
 import cn.har01d.crm.repository.CustomerRepository;
 import cn.har01d.crm.vo.ContactVO;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -25,17 +27,18 @@ public class ContactController {
     }
 
     @GetMapping
-    public List<ContactVO> list(@RequestParam(required = false) Long customerId,
-                                @RequestParam(required = false) String search) {
-        List<Contact> contacts;
+    public Page<ContactVO> list(@RequestParam(required = false) Long customerId,
+                                @RequestParam(required = false) String search,
+                                Pageable pageable) {
+        Page<Contact> contacts;
         if (customerId != null) {
-            contacts = repository.findByCustomerId(customerId);
+            contacts = repository.findByCustomerId(customerId, pageable);
         } else if (search != null && !search.isBlank()) {
-            contacts = repository.findByNameContainingIgnoreCase(search);
+            contacts = repository.findByNameContainingIgnoreCase(search, pageable);
         } else {
-            contacts = repository.findAll();
+            contacts = repository.findAll(pageable);
         }
-        return contacts.stream().map(ContactVO::from).toList();
+        return contacts.map(ContactVO::from);
     }
 
     @GetMapping("/{id}")

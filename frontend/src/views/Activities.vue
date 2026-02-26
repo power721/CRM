@@ -3,17 +3,27 @@ import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import api from '../api.js'
 import auth from '../auth.js'
+import Pagination from '../components/Pagination.vue'
+import SortableHeader from '../components/SortableHeader.vue'
 
 const { t, locale } = useI18n()
 
 const activities = ref([])
 const loading = ref(true)
+const currentPage = ref(0)
+const totalPages = ref(0)
+const totalElements = ref(0)
+const pageSize = ref(20)
+const sortField = ref('createdAt')
+const sortDir = ref('desc')
 
 async function load() {
   loading.value = true
   try {
-    const res = await api.getActivities()
-    activities.value = res.data
+    const res = await api.getActivities({ page: currentPage.value, size: pageSize.value, sort: sortField.value + ',' + sortDir.value })
+    activities.value = res.data.content
+    totalPages.value = res.data.totalPages
+    totalElements.value = res.data.totalElements
   } catch (e) {
     console.error('Failed to load activities', e)
   } finally {
@@ -47,6 +57,10 @@ function formatDate(dt) {
   return new Date(dt).toLocaleDateString(loc, { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
+function onPageChange(p) { currentPage.value = p; load() }
+function onPageSizeChange(s) { pageSize.value = s; currentPage.value = 0; load() }
+function onSort(field, dir) { sortField.value = field; sortDir.value = dir; currentPage.value = 0; load() }
+
 onMounted(load)
 </script>
 
@@ -61,10 +75,10 @@ onMounted(load)
       <table class="data-table" v-if="activities.length">
         <thead>
           <tr>
-            <th>{{ $t('activities.subject') }}</th>
-            <th>{{ $t('common.type') }}</th>
+            <SortableHeader :label="$t('activities.subject')" field="subject" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <SortableHeader :label="$t('common.type')" field="type" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <th>{{ $t('common.customer') }}</th>
-            <th>{{ $t('activities.dueDate') }}</th>
+            <SortableHeader :label="$t('activities.dueDate')" field="dueDate" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <th>{{ $t('common.status') }}</th>
             <th>{{ $t('common.actions') }}</th>
           </tr>
@@ -92,6 +106,8 @@ onMounted(load)
         <p>{{ $t('activities.noActivities') }}</p>
         <router-link to="/activities/new" class="btn btn-primary">{{ $t('activities.addFirst') }}</router-link>
       </div>
+
+      <Pagination :page="currentPage" :totalPages="totalPages" :totalElements="totalElements" :pageSize="pageSize" @update:page="onPageChange" @update:pageSize="onPageSizeChange" />
     </div>
   </div>
 </template>

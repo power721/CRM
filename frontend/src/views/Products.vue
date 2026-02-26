@@ -4,11 +4,19 @@ import { useI18n } from 'vue-i18n'
 import api from '../api.js'
 import auth from '../auth.js'
 import ImportExportBar from '../components/ImportExportBar.vue'
+import Pagination from '../components/Pagination.vue'
+import SortableHeader from '../components/SortableHeader.vue'
 
 const { t, locale } = useI18n()
 const products = ref([])
 const search = ref('')
 const loading = ref(true)
+const currentPage = ref(0)
+const totalPages = ref(0)
+const totalElements = ref(0)
+const pageSize = ref(20)
+const sortField = ref('createdAt')
+const sortDir = ref('desc')
 
 function formatCurrency(val) {
   const locMap = { en: 'en-US', zh: 'zh-CN', 'zh-TW': 'zh-TW', ja: 'ja-JP', ko: 'ko-KR' }
@@ -19,9 +27,12 @@ function formatCurrency(val) {
 async function load() {
   loading.value = true
   try {
-    const params = search.value ? { search: search.value } : {}
+    const params = { page: currentPage.value, size: pageSize.value, sort: sortField.value + ',' + sortDir.value }
+    if (search.value) params.search = search.value
     const res = await api.getProducts(params)
-    products.value = res.data
+    products.value = res.data.content
+    totalPages.value = res.data.totalPages
+    totalElements.value = res.data.totalElements
   } catch (e) {
     console.error('Failed to load products', e)
   } finally {
@@ -39,6 +50,10 @@ async function remove(id) {
   }
 }
 
+function onPageChange(p) { currentPage.value = p; load() }
+function onPageSizeChange(s) { pageSize.value = s; currentPage.value = 0; load() }
+function onSort(field, dir) { sortField.value = field; sortDir.value = dir; currentPage.value = 0; load() }
+
 onMounted(load)
 </script>
 
@@ -54,17 +69,17 @@ onMounted(load)
 
     <div class="card">
       <div class="search-bar">
-        <input v-model="search" @keyup.enter="load" :placeholder="$t('products.searchPlaceholder')" />
+        <input v-model="search" @keyup.enter="currentPage = 0; load()" :placeholder="$t('products.searchPlaceholder')" />
         <button class="btn btn-secondary" @click="load">{{ $t('common.search') }}</button>
       </div>
 
       <table class="data-table" v-if="products.length">
         <thead>
           <tr>
-            <th>{{ $t('products.sku') }}</th>
-            <th>{{ $t('common.name') }}</th>
-            <th>{{ $t('products.category') }}</th>
-            <th>{{ $t('products.price') }}</th>
+            <SortableHeader :label="$t('products.sku')" field="sku" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <SortableHeader :label="$t('common.name')" field="name" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <SortableHeader :label="$t('products.category')" field="category" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <SortableHeader :label="$t('products.price')" field="price" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <th>{{ $t('common.status') }}</th>
             <th>{{ $t('common.actions') }}</th>
           </tr>
@@ -92,6 +107,8 @@ onMounted(load)
         <p>{{ $t('products.noProducts') }}</p>
         <router-link v-if="auth.isManager()" to="/products/new" class="btn btn-primary">{{ $t('products.addFirst') }}</router-link>
       </div>
+
+      <Pagination :page="currentPage" :totalPages="totalPages" :totalElements="totalElements" :pageSize="pageSize" @update:page="onPageChange" @update:pageSize="onPageSizeChange" />
     </div>
   </div>
 </template>

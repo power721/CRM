@@ -10,6 +10,8 @@ import cn.har01d.crm.service.WorkflowService;
 import cn.har01d.crm.entity.WorkflowRule;
 import cn.har01d.crm.vo.DealVO;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -35,17 +37,18 @@ public class DealController {
     }
 
     @GetMapping
-    public List<DealVO> list(@RequestParam(required = false) Long customerId,
-                             @RequestParam(required = false) Deal.DealStage stage) {
-        List<Deal> deals;
+    public Page<DealVO> list(@RequestParam(required = false) Long customerId,
+                             @RequestParam(required = false) Deal.DealStage stage,
+                             Pageable pageable) {
+        Page<Deal> deals;
         if (customerId != null) {
-            deals = repository.findByCustomerId(customerId);
+            deals = repository.findByCustomerId(customerId, pageable);
         } else if (stage != null) {
-            deals = repository.findByStage(stage);
+            deals = repository.findByStage(stage, pageable);
         } else {
-            deals = repository.findAll();
+            deals = repository.findAll(pageable);
         }
-        return deals.stream().map(DealVO::from).toList();
+        return deals.map(DealVO::from);
     }
 
     @GetMapping("/{id}")

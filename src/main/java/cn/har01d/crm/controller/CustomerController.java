@@ -9,6 +9,8 @@ import cn.har01d.crm.service.WorkflowService;
 import cn.har01d.crm.entity.WorkflowRule;
 import cn.har01d.crm.vo.CustomerVO;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -31,20 +33,21 @@ public class CustomerController {
     }
 
     @GetMapping
-    public List<CustomerVO> list(@RequestParam(required = false) String search,
+    public Page<CustomerVO> list(@RequestParam(required = false) String search,
                                  @RequestParam(required = false) Customer.CustomerStatus status,
-                                 @RequestParam(required = false) Long tagId) {
-        List<Customer> customers;
+                                 @RequestParam(required = false) Long tagId,
+                                 Pageable pageable) {
+        Page<Customer> customers;
         if (search != null && !search.isBlank()) {
-            customers = repository.findByNameContainingIgnoreCase(search);
+            customers = repository.findByNameContainingIgnoreCase(search, pageable);
         } else if (status != null) {
-            customers = repository.findByStatus(status);
+            customers = repository.findByStatus(status, pageable);
         } else if (tagId != null) {
-            customers = repository.findByTagId(tagId);
+            customers = repository.findByTagId(tagId, pageable);
         } else {
-            customers = repository.findAll();
+            customers = repository.findAll(pageable);
         }
-        return customers.stream().map(CustomerVO::from).toList();
+        return customers.map(CustomerVO::from);
     }
 
     @GetMapping("/{id}")

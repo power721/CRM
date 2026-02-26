@@ -8,6 +8,8 @@ import cn.har01d.crm.repository.CustomerRepository;
 import cn.har01d.crm.repository.ProductRepository;
 import cn.har01d.crm.repository.QuoteRepository;
 import cn.har01d.crm.vo.QuoteVO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -33,17 +35,18 @@ public class QuoteController {
     }
 
     @GetMapping
-    public List<QuoteVO> list(@RequestParam(required = false) Long customerId,
-                              @RequestParam(required = false) Quote.QuoteStatus status) {
-        List<Quote> quotes;
+    public Page<QuoteVO> list(@RequestParam(required = false) Long customerId,
+                              @RequestParam(required = false) Quote.QuoteStatus status,
+                              Pageable pageable) {
+        Page<Quote> quotes;
         if (customerId != null) {
-            quotes = quoteRepository.findByCustomerId(customerId);
+            quotes = quoteRepository.findByCustomerId(customerId, pageable);
         } else if (status != null) {
-            quotes = quoteRepository.findByStatus(status);
+            quotes = quoteRepository.findByStatus(status, pageable);
         } else {
-            quotes = quoteRepository.findAll();
+            quotes = quoteRepository.findAll(pageable);
         }
-        return quotes.stream().map(QuoteVO::from).toList();
+        return quotes.map(QuoteVO::from);
     }
 
     @GetMapping("/{id}")

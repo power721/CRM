@@ -3,10 +3,18 @@ import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import api from '../api.js'
 import auth from '../auth.js'
+import Pagination from '../components/Pagination.vue'
+import SortableHeader from '../components/SortableHeader.vue'
 
 const { t, locale } = useI18n()
 const quotes = ref([])
 const loading = ref(true)
+const currentPage = ref(0)
+const totalPages = ref(0)
+const totalElements = ref(0)
+const pageSize = ref(20)
+const sortField = ref('createdAt')
+const sortDir = ref('desc')
 
 function formatCurrency(val) {
   const locMap = { en: 'en-US', zh: 'zh-CN', 'zh-TW': 'zh-TW', ja: 'ja-JP', ko: 'ko-KR' }
@@ -17,8 +25,10 @@ function formatCurrency(val) {
 async function load() {
   loading.value = true
   try {
-    const res = await api.getQuotes()
-    quotes.value = res.data
+    const res = await api.getQuotes({ page: currentPage.value, size: pageSize.value, sort: sortField.value + ',' + sortDir.value })
+    quotes.value = res.data.content
+    totalPages.value = res.data.totalPages
+    totalElements.value = res.data.totalElements
   } catch (e) {
     console.error('Failed to load quotes', e)
   } finally {
@@ -50,6 +60,10 @@ function statusClass(status) {
   return map[status] || ''
 }
 
+function onPageChange(p) { currentPage.value = p; load() }
+function onPageSizeChange(s) { pageSize.value = s; currentPage.value = 0; load() }
+function onSort(field, dir) { sortField.value = field; sortDir.value = dir; currentPage.value = 0; load() }
+
 onMounted(load)
 </script>
 
@@ -64,11 +78,11 @@ onMounted(load)
       <table class="data-table" v-if="quotes.length">
         <thead>
           <tr>
-            <th>{{ $t('quotes.quoteNumber') }}</th>
+            <SortableHeader :label="$t('quotes.quoteNumber')" field="quoteNumber" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <th>{{ $t('common.customer') }}</th>
-            <th>{{ $t('quotes.total') }}</th>
-            <th>{{ $t('common.status') }}</th>
-            <th>{{ $t('quotes.validUntil') }}</th>
+            <SortableHeader :label="$t('quotes.total')" field="total" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <SortableHeader :label="$t('common.status')" field="status" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <SortableHeader :label="$t('quotes.validUntil')" field="validUntil" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <th>{{ $t('common.actions') }}</th>
           </tr>
         </thead>
@@ -100,6 +114,8 @@ onMounted(load)
         <p>{{ $t('quotes.noQuotes') }}</p>
         <router-link v-if="auth.isManager()" to="/quotes/new" class="btn btn-primary">{{ $t('quotes.addFirst') }}</router-link>
       </div>
+
+      <Pagination :page="currentPage" :totalPages="totalPages" :totalElements="totalElements" :pageSize="pageSize" @update:page="onPageChange" @update:pageSize="onPageSizeChange" />
     </div>
   </div>
 </template>

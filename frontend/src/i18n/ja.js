@@ -398,4 +398,8 @@ export default {
       product: '製品',
     },
   },
+  pagination: {
+    total: '全 {count} 件',
+    perPage: '件/ページ',
+  },
 }

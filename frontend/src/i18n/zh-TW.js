@@ -398,4 +398,8 @@ export default {
       product: '產品',
     },
   },
+  pagination: {
+    total: '共 {count} 筆記錄',
+    perPage: '筆/頁',
+  },
 }

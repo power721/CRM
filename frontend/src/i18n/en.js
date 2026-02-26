@@ -398,4 +398,8 @@ export default {
       product: 'Product',
     },
   },
+  pagination: {
+    total: '{count} records',
+    perPage: '/ page',
+  },
 }

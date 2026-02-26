@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import api from '../api.js'
 import auth from '../auth.js'
 import ImportExportBar from '../components/ImportExportBar.vue'
+import Pagination from '../components/Pagination.vue'
+import SortableHeader from '../components/SortableHeader.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -18,16 +20,24 @@ const filterIndustry = ref('')
 const showAdvanced = ref(false)
 const tagCustomerId = ref(null)
 const showTagPopup = ref(false)
+const currentPage = ref(0)
+const totalPages = ref(0)
+const totalElements = ref(0)
+const pageSize = ref(20)
+const sortField = ref('createdAt')
+const sortDir = ref('desc')
 
 async function load() {
   loading.value = true
   try {
-    const params = {}
+    const params = { page: currentPage.value, size: pageSize.value, sort: sortField.value + ',' + sortDir.value }
     if (search.value) params.search = search.value
     if (filterTagId.value) params.tagId = filterTagId.value
     if (filterStatus.value) params.status = filterStatus.value
     const res = await api.getCustomers(params)
-    customers.value = res.data
+    customers.value = res.data.content
+    totalPages.value = res.data.totalPages
+    totalElements.value = res.data.totalElements
   } catch (e) {
     console.error('Failed to load customers', e)
   } finally {
@@ -42,14 +52,18 @@ async function loadTags() {
   } catch (e) { console.error(e) }
 }
 
-function onFilterTag() { load() }
+function onFilterTag() { currentPage.value = 0; load() }
 function clearAllFilters() {
   search.value = ''
   filterTagId.value = null
   filterStatus.value = ''
   filterIndustry.value = ''
+  currentPage.value = 0
   load()
 }
+function onPageChange(p) { currentPage.value = p; load() }
+function onPageSizeChange(s) { pageSize.value = s; currentPage.value = 0; load() }
+function onSort(field, dir) { sortField.value = field; sortDir.value = dir; currentPage.value = 0; load() }
 
 const statuses = ['LEAD', 'PROSPECT', 'CUSTOMER', 'INACTIVE']
 
@@ -98,7 +112,7 @@ onMounted(() => { load(); loadTags() })
 
     <div class="card">
       <div class="search-bar">
-        <input v-model="search" @keyup.enter="load" :placeholder="$t('customers.searchPlaceholder')" />
+        <input v-model="search" @keyup.enter="currentPage = 0; load()" :placeholder="$t('customers.searchPlaceholder')" />
         <button class="btn btn-secondary" @click="load">{{ $t('common.search') }}</button>
         <button class="btn btn-sm" @click="showAdvanced = !showAdvanced">{{ $t('globalSearch.advancedFilter') }}</button>
         <button v-if="search || filterTagId || filterStatus" class="btn btn-sm" @click="clearAllFilters">{{ $t('globalSearch.clearAll') }}</button>
@@ -117,13 +131,13 @@ onMounted(() => { load(); loadTags() })
       <table class="data-table" v-if="customers.length">
         <thead>
           <tr>
-            <th>{{ $t('common.name') }}</th>
-            <th>{{ $t('common.email') }}</th>
+            <SortableHeader :label="$t('common.name')" field="name" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <SortableHeader :label="$t('common.email')" field="email" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <th>{{ $t('common.phone') }}</th>
-            <th>{{ $t('customers.company') }}</th>
-            <th>{{ $t('common.status') }}</th>
+            <SortableHeader :label="$t('customers.company')" field="company" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <SortableHeader :label="$t('common.status')" field="status" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <th>{{ $t('tags.tags') }}</th>
-            <th>{{ $t('customers.industry') }}</th>
+            <SortableHeader :label="$t('customers.industry')" field="industry" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <th>{{ $t('common.actions') }}</th>
           </tr>
         </thead>
@@ -154,6 +168,8 @@ onMounted(() => { load(); loadTags() })
         <p>{{ $t('customers.noCustomers') }}</p>
         <router-link to="/customers/new" class="btn btn-primary">{{ $t('customers.addFirst') }}</router-link>
       </div>
+
+      <Pagination :page="currentPage" :totalPages="totalPages" :totalElements="totalElements" :pageSize="pageSize" @update:page="onPageChange" @update:pageSize="onPageSizeChange" />
     </div>
 
     <!-- Tag Assign Popup -->

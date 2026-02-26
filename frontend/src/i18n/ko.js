@@ -398,4 +398,8 @@ export default {
       product: '제품',
     },
   },
+  pagination: {
+    total: '총 {count} 건',
+    perPage: '개/페이지',
+  },
 }

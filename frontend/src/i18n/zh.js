@@ -398,4 +398,8 @@ export default {
       product: '产品',
     },
   },
+  pagination: {
+    total: '共 {count} 条记录',
+    perPage: '条/页',
+  },
 }

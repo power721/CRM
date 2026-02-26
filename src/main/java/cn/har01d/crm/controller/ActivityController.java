@@ -8,6 +8,8 @@ import cn.har01d.crm.repository.CustomerRepository;
 import cn.har01d.crm.service.NotificationService;
 import cn.har01d.crm.vo.ActivityVO;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -30,14 +32,15 @@ public class ActivityController {
     }
 
     @GetMapping
-    public List<ActivityVO> list(@RequestParam(required = false) Long customerId) {
-        List<Activity> activities;
+    public Page<ActivityVO> list(@RequestParam(required = false) Long customerId,
+                                 Pageable pageable) {
+        Page<Activity> activities;
         if (customerId != null) {
-            activities = repository.findByCustomerId(customerId);
+            activities = repository.findByCustomerId(customerId, pageable);
         } else {
-            activities = repository.findAll();
+            activities = repository.findAll(pageable);
         }
-        return activities.stream().map(ActivityVO::from).toList();
+        return activities.map(ActivityVO::from);
     }
 
     @GetMapping("/recent")

@@ -5,6 +5,8 @@ import cn.har01d.crm.entity.Product;
 import cn.har01d.crm.repository.ProductRepository;
 import cn.har01d.crm.vo.ProductVO;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -22,20 +24,21 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductVO> list(@RequestParam(required = false) String search,
+    public Page<ProductVO> list(@RequestParam(required = false) String search,
                                 @RequestParam(required = false) String category,
-                                @RequestParam(required = false) Boolean activeOnly) {
-        List<Product> products;
+                                @RequestParam(required = false) Boolean activeOnly,
+                                Pageable pageable) {
+        Page<Product> products;
         if (search != null && !search.isBlank()) {
-            products = repository.findByNameContainingIgnoreCase(search);
+            products = repository.findByNameContainingIgnoreCase(search, pageable);
         } else if (category != null && !category.isBlank()) {
-            products = repository.findByCategory(category);
+            products = repository.findByCategory(category, pageable);
         } else if (Boolean.TRUE.equals(activeOnly)) {
-            products = repository.findByActiveTrue();
+            products = repository.findByActiveTrue(pageable);
         } else {
-            products = repository.findAll();
+            products = repository.findAll(pageable);
         }
-        return products.stream().map(ProductVO::from).toList();
+        return products.map(ProductVO::from);
     }
 
     @GetMapping("/{id}")

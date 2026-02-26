@@ -24,6 +24,7 @@ public class DataInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final ProductRepository productRepository;
     private final WorkflowRuleRepository workflowRuleRepository;
+    private final EmailTemplateRepository emailTemplateRepository;
 
     public DataInitializer(CustomerRepository customerRepository,
                            ContactRepository contactRepository,
@@ -33,7 +34,8 @@ public class DataInitializer implements CommandLineRunner {
                            UserRepository userRepository,
                            PasswordEncoder passwordEncoder,
                            ProductRepository productRepository,
-                           WorkflowRuleRepository workflowRuleRepository) {
+                           WorkflowRuleRepository workflowRuleRepository,
+                           EmailTemplateRepository emailTemplateRepository) {
         this.customerRepository = customerRepository;
         this.contactRepository = contactRepository;
         this.dealRepository = dealRepository;
@@ -43,6 +45,7 @@ public class DataInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
         this.productRepository = productRepository;
         this.workflowRuleRepository = workflowRuleRepository;
+        this.emailTemplateRepository = emailTemplateRepository;
     }
 
     @Override
@@ -50,6 +53,7 @@ public class DataInitializer implements CommandLineRunner {
         initRolesAndUsers();
         initProducts();
         initWorkflowRules();
+        initEmailTemplates();
         if (customerRepository.count() > 0) return;
 
         Customer c1 = new Customer();
@@ -329,5 +333,44 @@ public class DataInitializer implements CommandLineRunner {
         r5.setActionConfig("{\"title\":\"Quote Expired: ${entityName}\",\"message\":\"Quote ${entityName} has expired.\",\"target\":\"all_managers\",\"link\":\"/quotes\"}");
         r5.setEnabled(true);
         workflowRuleRepository.save(r5);
+    }
+
+    private void initEmailTemplates() {
+        if (emailTemplateRepository.count() > 0) return;
+
+        EmailTemplate t1 = new EmailTemplate();
+        t1.setName("Welcome Email");
+        t1.setSubject("Welcome to ${companyName}!");
+        t1.setBody("Dear ${customerName},\n\nThank you for choosing ${companyName}. We are excited to have you on board!\n\nYour dedicated account manager will reach out to you shortly to discuss how we can best serve your needs.\n\nBest regards,\n${senderName}\n${companyName}");
+        t1.setCategory(EmailTemplate.TemplateCategory.WELCOME);
+        emailTemplateRepository.save(t1);
+
+        EmailTemplate t2 = new EmailTemplate();
+        t2.setName("Follow-up Email");
+        t2.setSubject("Following up on our conversation");
+        t2.setBody("Hi ${customerName},\n\nI wanted to follow up on our recent conversation regarding ${topic}.\n\nPlease let me know if you have any questions or if there's anything else I can help with.\n\nBest regards,\n${senderName}");
+        t2.setCategory(EmailTemplate.TemplateCategory.FOLLOW_UP);
+        emailTemplateRepository.save(t2);
+
+        EmailTemplate t3 = new EmailTemplate();
+        t3.setName("Quote Sent");
+        t3.setSubject("Your Quote #${quoteId} from ${companyName}");
+        t3.setBody("Dear ${customerName},\n\nPlease find attached your requested quote #${quoteId}.\n\nQuote Details:\n- Total Amount: ${amount}\n- Valid Until: ${validUntil}\n\nPlease don't hesitate to reach out if you have any questions.\n\nBest regards,\n${senderName}\n${companyName}");
+        t3.setCategory(EmailTemplate.TemplateCategory.QUOTE);
+        emailTemplateRepository.save(t3);
+
+        EmailTemplate t4 = new EmailTemplate();
+        t4.setName("Deal Won Congratulations");
+        t4.setSubject("Thank you for your business!");
+        t4.setBody("Dear ${customerName},\n\nWe are thrilled to confirm our partnership on ${dealTitle}!\n\nOur team will begin the onboarding process shortly. You can expect to hear from us within the next 24 hours.\n\nThank you for choosing ${companyName}.\n\nBest regards,\n${senderName}");
+        t4.setCategory(EmailTemplate.TemplateCategory.DEAL);
+        emailTemplateRepository.save(t4);
+
+        EmailTemplate t5 = new EmailTemplate();
+        t5.setName("Meeting Reminder");
+        t5.setSubject("Reminder: Upcoming meeting on ${meetingDate}");
+        t5.setBody("Hi ${customerName},\n\nThis is a friendly reminder about our upcoming meeting scheduled for ${meetingDate}.\n\nAgenda: ${agenda}\n\nPlease let me know if you need to reschedule.\n\nBest regards,\n${senderName}");
+        t5.setCategory(EmailTemplate.TemplateCategory.NOTIFICATION);
+        emailTemplateRepository.save(t5);
     }
 }

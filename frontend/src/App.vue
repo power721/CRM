@@ -41,6 +41,7 @@ const navItems = [
   { path: '/activities', labelKey: 'nav.activities', icon: '📋' },
   { path: '/products', labelKey: 'nav.products', icon: '📦' },
   { path: '/quotes', labelKey: 'nav.quotes', icon: '📄' },
+  { path: '/emails', labelKey: 'nav.emails', icon: '✉️' },
   { path: '/workflows', labelKey: 'nav.workflows', icon: '⚡' },
 ]
 

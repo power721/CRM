@@ -20,6 +20,8 @@ import WorkflowRules from './views/WorkflowRules.vue'
 import WorkflowRuleForm from './views/WorkflowRuleForm.vue'
 import SalesPipeline from './views/SalesPipeline.vue'
 import Reports from './views/Reports.vue'
+import Emails from './views/Emails.vue'
+import EmailTemplateForm from './views/EmailTemplateForm.vue'
 
 const routes = [
   { path: '/login', name: 'Login', component: Login, meta: { public: true } },
@@ -44,6 +46,9 @@ const routes = [
   { path: '/quotes', name: 'Quotes', component: Quotes },
   { path: '/quotes/new', name: 'NewQuote', component: QuoteForm },
   { path: '/quotes/:id/edit', name: 'EditQuote', component: QuoteForm },
+  { path: '/emails', name: 'Emails', component: Emails },
+  { path: '/emails/templates/new', name: 'NewEmailTemplate', component: EmailTemplateForm, meta: { requiresAdmin: true } },
+  { path: '/emails/templates/:id/edit', name: 'EditEmailTemplate', component: EmailTemplateForm, meta: { requiresAdmin: true } },
   { path: '/workflows', name: 'WorkflowRules', component: WorkflowRules },
   { path: '/workflows/new', name: 'NewWorkflowRule', component: WorkflowRuleForm, meta: { requiresAdmin: true } },
   { path: '/workflows/:id/edit', name: 'EditWorkflowRule', component: WorkflowRuleForm, meta: { requiresAdmin: true } },

@@ -107,6 +107,19 @@ export default {
   toggleWorkflowRule(id) { return api.put(`/workflows/${id}/toggle`) },
   deleteWorkflowRule(id) { return api.delete(`/workflows/${id}`) },
 
+  // Emails
+  sendEmail(data) { return api.post('/emails/send', data) },
+  sendWithTemplate(data) { return api.post('/emails/send-with-template', data) },
+  previewTemplate(data) { return api.post('/emails/preview-template', data) },
+  getEmailTemplates() { return api.get('/emails/templates') },
+  getActiveEmailTemplates() { return api.get('/emails/templates/active') },
+  getEmailTemplate(id) { return api.get(`/emails/templates/${id}`) },
+  createEmailTemplate(data) { return api.post('/emails/templates', data) },
+  updateEmailTemplate(id, data) { return api.put(`/emails/templates/${id}`, data) },
+  deleteEmailTemplate(id) { return api.delete(`/emails/templates/${id}`) },
+  getEmailLogs() { return api.get('/emails/logs') },
+  getEmailLogsByEntity(entityType, entityId) { return api.get('/emails/logs/entity', { params: { entityType, entityId } }) },
+
   // Reports
   getSalesTrends(months = 12) { return api.get('/reports/sales-trends', { params: { months } }) },
   getPerformanceReport() { return api.get('/reports/performance') },

@@ -13,6 +13,10 @@ public record CustomerVO(
         String phone,
         String company,
         Customer.CustomerStatus status,
+        Customer.CustomerSource source,
+        OwnerRef owner,
+        boolean inPool,
+        LocalDateTime poolReleasedAt,
         String industry,
         String address,
         String notes,
@@ -21,13 +25,19 @@ public record CustomerVO(
         LocalDateTime updatedAt
 ) {
     public record TagRef(Long id, String name, String color) {}
+    public record OwnerRef(Long id, String displayName) {}
 
     public static CustomerVO from(Customer c) {
         List<TagRef> tagRefs = c.getTags() != null
                 ? c.getTags().stream().map(t -> new TagRef(t.getId(), t.getName(), t.getColor())).toList()
                 : List.of();
+        OwnerRef ownerRef = c.getOwner() != null
+                ? new OwnerRef(c.getOwner().getId(), c.getOwner().getDisplayName())
+                : null;
         return new CustomerVO(c.getId(), c.getName(), c.getEmail(), c.getPhone(),
-                c.getCompany(), c.getStatus(), c.getIndustry(), c.getAddress(),
+                c.getCompany(), c.getStatus(), c.getSource(), ownerRef,
+                c.isInPool(), c.getPoolReleasedAt(),
+                c.getIndustry(), c.getAddress(),
                 c.getNotes(), tagRefs, c.getCreatedAt(), c.getUpdatedAt());
     }
 }

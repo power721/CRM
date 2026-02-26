@@ -43,6 +43,7 @@ const navGroups = [
     labelKey: 'nav.group.crm',
     items: [
       { path: '/customers', labelKey: 'nav.customers', icon: '🏢' },
+      { path: '/pool', labelKey: 'nav.pool', icon: '🌊' },
       { path: '/tags', labelKey: 'nav.tags', icon: '🏷️' },
       { path: '/contacts', labelKey: 'nav.contacts', icon: '👤' },
     ],

@@ -18,18 +18,26 @@ const form = ref({
   phone: '',
   company: '',
   status: 'LEAD',
+  source: '',
+  ownerId: null,
   industry: '',
   address: '',
   notes: ''
 })
 
-const statuses = ['LEAD', 'PROSPECT', 'CUSTOMER', 'INACTIVE']
+const users = ref([])
+const statuses = ['LEAD', 'PROSPECT', 'OPPORTUNITY', 'CUSTOMER', 'REPEAT', 'INACTIVE']
+const sources = ['WEBSITE', 'ADVERTISING', 'REFERRAL', 'IMPORT', 'SOCIAL_MEDIA', 'EXHIBITION', 'COLD_CALL', 'OTHER']
 
 onMounted(async () => {
+  try {
+    const uRes = await api.getUsers()
+    users.value = uRes.data
+  } catch (e) { console.error(e) }
   if (isEdit.value) {
     try {
       const res = await api.getCustomer(route.params.id)
-      form.value = res.data
+      form.value = { ...res.data, ownerId: res.data.owner?.id || null }
     } catch (e) {
       console.error('Failed to load customer', e)
     }
@@ -86,6 +94,23 @@ async function save() {
             <label>{{ $t('common.status') }}</label>
             <select v-model="form.status" class="form-control">
               <option v-for="s in statuses" :key="s" :value="s">{{ $t('customers.status.' + s) }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>{{ $t('customers.source') }}</label>
+            <select v-model="form.source" class="form-control">
+              <option value="">{{ $t('common.none') }}</option>
+              <option v-for="s in sources" :key="s" :value="s">{{ $t('customers.sources.' + s) }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{ $t('customers.owner') }}</label>
+            <select v-model="form.ownerId" class="form-control">
+              <option :value="null">{{ $t('common.none') }}</option>
+              <option v-for="u in users" :key="u.id" :value="u.id">{{ u.displayName || u.username }}</option>
             </select>
           </div>
           <div class="form-group">

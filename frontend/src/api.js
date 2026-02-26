@@ -44,6 +44,13 @@ export default {
   createCustomer(data) { return api.post('/customers', data) },
   updateCustomer(id, data) { return api.put(`/customers/${id}`, data) },
   deleteCustomer(id) { return api.delete(`/customers/${id}`) },
+  getCustomerPool(params) { return api.get('/customers/pool', { params }) },
+  getPoolCount() { return api.get('/customers/pool/count') },
+  assignCustomer(id, userId) { return api.put(`/customers/${id}/assign`, { userId }) },
+  transferCustomer(id, toUserId) { return api.put(`/customers/${id}/transfer`, { toUserId }) },
+  releaseCustomer(id) { return api.put(`/customers/${id}/release`) },
+  claimCustomer(id, userId) { return api.put(`/customers/${id}/claim`, { userId }) },
+  autoAssignCustomer(id) { return api.put(`/customers/${id}/auto-assign`) },
 
   // Tags
   getTags() { return api.get('/tags') },

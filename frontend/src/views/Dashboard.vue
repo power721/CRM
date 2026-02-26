@@ -177,7 +177,9 @@ h3 {
 
 .bar-lead { background: #3b82f6; }
 .bar-prospect { background: #f59e0b; }
+.bar-opportunity { background: #8b5cf6; }
 .bar-customer { background: #10b981; }
+.bar-repeat { background: #22c55e; }
 .bar-inactive { background: #94a3b8; }
 .bar-qualification { background: #3b82f6; }
 .bar-proposal { background: #f59e0b; }

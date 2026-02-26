@@ -56,12 +56,17 @@ public class DataInitializer implements CommandLineRunner {
         initEmailTemplates();
         if (customerRepository.count() > 0) return;
 
+        User admin = userRepository.findByUsername("admin").orElse(null);
+        User manager = userRepository.findByUsername("manager").orElse(null);
+
         Customer c1 = new Customer();
         c1.setName("Acme Corp");
         c1.setEmail("info@acme.com");
         c1.setPhone("555-0101");
         c1.setCompany("Acme Corp");
         c1.setStatus(Customer.CustomerStatus.CUSTOMER);
+        c1.setSource(Customer.CustomerSource.WEBSITE);
+        c1.setOwner(admin);
         c1.setIndustry("Technology");
         c1.setAddress("123 Main St, San Francisco, CA");
         c1 = customerRepository.save(c1);
@@ -72,6 +77,8 @@ public class DataInitializer implements CommandLineRunner {
         c2.setPhone("555-0202");
         c2.setCompany("Globex Inc");
         c2.setStatus(Customer.CustomerStatus.PROSPECT);
+        c2.setSource(Customer.CustomerSource.REFERRAL);
+        c2.setOwner(manager);
         c2.setIndustry("Finance");
         c2.setAddress("456 Oak Ave, New York, NY");
         c2 = customerRepository.save(c2);
@@ -82,6 +89,7 @@ public class DataInitializer implements CommandLineRunner {
         c3.setPhone("555-0303");
         c3.setCompany("Initech LLC");
         c3.setStatus(Customer.CustomerStatus.LEAD);
+        c3.setSource(Customer.CustomerSource.ADVERTISING);
         c3.setIndustry("Healthcare");
         c3.setAddress("789 Pine Rd, Chicago, IL");
         c3 = customerRepository.save(c3);
@@ -92,9 +100,37 @@ public class DataInitializer implements CommandLineRunner {
         c4.setPhone("555-0404");
         c4.setCompany("Umbrella Corp");
         c4.setStatus(Customer.CustomerStatus.CUSTOMER);
+        c4.setSource(Customer.CustomerSource.EXHIBITION);
+        c4.setOwner(admin);
         c4.setIndustry("Pharmaceutical");
         c4.setAddress("321 Elm St, Boston, MA");
         c4 = customerRepository.save(c4);
+
+        Customer c5 = new Customer();
+        c5.setName("Wayne Enterprises");
+        c5.setEmail("info@wayne.com");
+        c5.setPhone("555-0505");
+        c5.setCompany("Wayne Enterprises");
+        c5.setStatus(Customer.CustomerStatus.LEAD);
+        c5.setSource(Customer.CustomerSource.COLD_CALL);
+        c5.setInPool(true);
+        c5.setPoolReleasedAt(LocalDateTime.now().minusDays(3));
+        c5.setIndustry("Manufacturing");
+        c5.setAddress("1 Wayne Tower, Gotham City");
+        customerRepository.save(c5);
+
+        Customer c6 = new Customer();
+        c6.setName("Stark Industries");
+        c6.setEmail("info@stark.com");
+        c6.setPhone("555-0606");
+        c6.setCompany("Stark Industries");
+        c6.setStatus(Customer.CustomerStatus.PROSPECT);
+        c6.setSource(Customer.CustomerSource.SOCIAL_MEDIA);
+        c6.setInPool(true);
+        c6.setPoolReleasedAt(LocalDateTime.now().minusDays(1));
+        c6.setIndustry("Defense");
+        c6.setAddress("200 Park Ave, Malibu, CA");
+        customerRepository.save(c6);
 
         Contact co1 = new Contact();
         co1.setName("John Smith");

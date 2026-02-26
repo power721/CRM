@@ -54,6 +54,10 @@ public class NotificationService {
         return create(type, title, message, link, recipient);
     }
 
+    public void notifyUser(Long userId, Notification.NotificationType type, String title, String message, String link) {
+        userRepository.findById(userId).ifPresent(u -> create(type, title, message, link, u));
+    }
+
     public void notifyAllManagers(Notification.NotificationType type, String title, String message, String link) {
         userRepository.findAll().stream()
                 .filter(u -> u.getRoles().stream().anyMatch(r ->

@@ -20,4 +20,13 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
     @Query("SELECT DISTINCT c FROM Customer c JOIN c.tags t WHERE t.id = :tagId")
     Page<Customer> findByTagId(@Param("tagId") Long tagId, Pageable pageable);
+
+    Page<Customer> findByInPoolTrue(Pageable pageable);
+    Page<Customer> findByInPoolTrueAndNameContainingIgnoreCase(String name, Pageable pageable);
+    long countByInPoolTrue();
+
+    Page<Customer> findByOwnerId(Long ownerId, Pageable pageable);
+    long countByOwnerId(Long ownerId);
+
+    Page<Customer> findBySource(Customer.CustomerSource source, Pageable pageable);
 }

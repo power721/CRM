@@ -10,6 +10,8 @@ public record CustomerDTO(
         String phone,
         String company,
         Customer.CustomerStatus status,
+        Customer.CustomerSource source,
+        Long ownerId,
         String industry,
         String address,
         String notes

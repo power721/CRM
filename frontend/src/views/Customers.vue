@@ -17,9 +17,14 @@ const allTags = ref([])
 const filterTagId = ref(null)
 const filterStatus = ref('')
 const filterIndustry = ref('')
+const filterSource = ref('')
 const showAdvanced = ref(false)
 const tagCustomerId = ref(null)
 const showTagPopup = ref(false)
+const users = ref([])
+const showTransferModal = ref(false)
+const transferCustomerId = ref(null)
+const transferUserId = ref(null)
 const currentPage = ref(0)
 const totalPages = ref(0)
 const totalElements = ref(0)
@@ -34,6 +39,7 @@ async function load() {
     if (search.value) params.search = search.value
     if (filterTagId.value) params.tagId = filterTagId.value
     if (filterStatus.value) params.status = filterStatus.value
+    if (filterSource.value) params.source = filterSource.value
     const res = await api.getCustomers(params)
     customers.value = res.data.content
     totalPages.value = res.data.totalPages
@@ -52,11 +58,19 @@ async function loadTags() {
   } catch (e) { console.error(e) }
 }
 
+async function loadUsers() {
+  try {
+    const res = await api.getUsers()
+    users.value = res.data
+  } catch (e) { console.error(e) }
+}
+
 function onFilterTag() { currentPage.value = 0; load() }
 function clearAllFilters() {
   search.value = ''
   filterTagId.value = null
   filterStatus.value = ''
+  filterSource.value = ''
   filterIndustry.value = ''
   currentPage.value = 0
   load()
@@ -65,7 +79,31 @@ function onPageChange(p) { currentPage.value = p; load() }
 function onPageSizeChange(s) { pageSize.value = s; currentPage.value = 0; load() }
 function onSort(field, dir) { sortField.value = field; sortDir.value = dir; currentPage.value = 0; load() }
 
-const statuses = ['LEAD', 'PROSPECT', 'CUSTOMER', 'INACTIVE']
+const statuses = ['LEAD', 'PROSPECT', 'OPPORTUNITY', 'CUSTOMER', 'REPEAT', 'INACTIVE']
+const sources = ['WEBSITE', 'ADVERTISING', 'REFERRAL', 'IMPORT', 'SOCIAL_MEDIA', 'EXHIBITION', 'COLD_CALL', 'OTHER']
+
+async function releaseToPool(id) {
+  if (!confirm(t('pool.release') + '?')) return
+  try {
+    await api.releaseCustomer(id)
+    await load()
+  } catch (e) { console.error(e) }
+}
+
+function openTransfer(id) {
+  transferCustomerId.value = id
+  transferUserId.value = null
+  showTransferModal.value = true
+}
+
+async function doTransfer() {
+  if (!transferUserId.value) return
+  try {
+    await api.transferCustomer(transferCustomerId.value, transferUserId.value)
+    showTransferModal.value = false
+    await load()
+  } catch (e) { console.error(e) }
+}
 
 function openTagPopup(customerId) {
   tagCustomerId.value = customerId
@@ -97,7 +135,7 @@ async function remove(id) {
   }
 }
 
-onMounted(() => { load(); loadTags() })
+onMounted(() => { load(); loadTags(); loadUsers() })
 </script>
 
 <template>
@@ -115,12 +153,16 @@ onMounted(() => { load(); loadTags() })
         <input v-model="search" @keyup.enter="currentPage = 0; load()" :placeholder="$t('customers.searchPlaceholder')" />
         <button class="btn btn-secondary" @click="load">{{ $t('common.search') }}</button>
         <button class="btn btn-sm" @click="showAdvanced = !showAdvanced">{{ $t('globalSearch.advancedFilter') }}</button>
-        <button v-if="search || filterTagId || filterStatus" class="btn btn-sm" @click="clearAllFilters">{{ $t('globalSearch.clearAll') }}</button>
+        <button v-if="search || filterTagId || filterStatus || filterSource" class="btn btn-sm" @click="clearAllFilters">{{ $t('globalSearch.clearAll') }}</button>
       </div>
       <div v-if="showAdvanced" class="advanced-filters">
         <select v-model="filterStatus" class="form-control filter-input" @change="load">
           <option value="">{{ $t('globalSearch.allStatuses') }}</option>
           <option v-for="s in statuses" :key="s" :value="s">{{ $t('customers.status.' + s) }}</option>
+        </select>
+        <select v-model="filterSource" class="form-control filter-input" @change="load">
+          <option value="">{{ $t('customers.source') }}</option>
+          <option v-for="s in sources" :key="s" :value="s">{{ $t('customers.sources.' + s) }}</option>
         </select>
         <select v-model="filterTagId" class="form-control filter-input" @change="onFilterTag">
           <option :value="null">{{ $t('tags.allTags') }}</option>
@@ -136,8 +178,9 @@ onMounted(() => { load(); loadTags() })
             <th>{{ $t('common.phone') }}</th>
             <SortableHeader :label="$t('customers.company')" field="company" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <SortableHeader :label="$t('common.status')" field="status" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <SortableHeader :label="$t('customers.source')" field="source" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
+            <th>{{ $t('customers.owner') }}</th>
             <th>{{ $t('tags.tags') }}</th>
-            <SortableHeader :label="$t('customers.industry')" field="industry" :currentSort="sortField" :currentDirection="sortDir" @sort="onSort" />
             <th>{{ $t('common.actions') }}</th>
           </tr>
         </thead>
@@ -147,7 +190,9 @@ onMounted(() => { load(); loadTags() })
             <td>{{ c.email }}</td>
             <td>{{ c.phone }}</td>
             <td>{{ c.company }}</td>
-            <td><span class="badge" :class="'badge-' + c.status?.toLowerCase()">{{ c.status }}</span></td>
+            <td><span class="badge" :class="'badge-' + c.status?.toLowerCase()">{{ c.status ? $t('customers.status.' + c.status) : '-' }}</span></td>
+            <td>{{ c.source ? $t('customers.sources.' + c.source) : '-' }}</td>
+            <td>{{ c.owner?.displayName || '-' }}</td>
             <td class="tags-cell">
               <span v-for="tag in c.tags" :key="tag.id" class="tag-badge" :style="{ background: (tag.color || '#3b82f6') + '22', color: tag.color || '#3b82f6', border: '1px solid ' + (tag.color || '#3b82f6') }">
                 {{ tag.name }}
@@ -155,9 +200,10 @@ onMounted(() => { load(); loadTags() })
               </span>
               <button v-if="auth.isManager()" class="tag-add-btn" @click="openTagPopup(c.id)" :title="$t('tags.addTag')">+</button>
             </td>
-            <td>{{ c.industry }}</td>
             <td class="actions">
               <router-link v-if="auth.isManager()" :to="`/customers/${c.id}/edit`" class="btn btn-secondary btn-sm">{{ $t('common.edit') }}</router-link>
+              <button v-if="auth.isManager() && !c.inPool" class="btn btn-sm" style="background:#f59e0b;color:#fff" @click="releaseToPool(c.id)">{{ $t('pool.release') }}</button>
+              <button v-if="auth.isManager()" class="btn btn-sm" style="background:#8b5cf6;color:#fff" @click="openTransfer(c.id)">{{ $t('pool.transfer') }}</button>
               <button v-if="auth.isAdmin()" class="btn btn-danger btn-sm" @click="remove(c.id)">{{ $t('common.delete') }}</button>
             </td>
           </tr>
@@ -184,6 +230,26 @@ onMounted(() => { load(); loadTags() })
             <button v-for="tag in allTags" :key="tag.id" class="tag-option" :style="{ background: (tag.color || '#3b82f6') + '22', color: tag.color || '#3b82f6', border: '1px solid ' + (tag.color || '#3b82f6') }" @click="assignTag(tag.id)">{{ tag.name }}</button>
           </div>
           <p v-else class="empty-hint">{{ $t('tags.noTags') }} <router-link to="/tags">{{ $t('tags.manageTags') }}</router-link></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transfer Modal -->
+    <div v-if="showTransferModal" class="modal-overlay" @click.self="showTransferModal = false">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>{{ $t('pool.transfer') }}</h3>
+          <button class="modal-close" @click="showTransferModal = false">✕</button>
+        </div>
+        <div class="modal-body">
+          <select v-model="transferUserId" class="form-control">
+            <option :value="null" disabled>{{ $t('pool.selectUser') }}</option>
+            <option v-for="u in users" :key="u.id" :value="u.id">{{ u.displayName || u.username }}</option>
+          </select>
+          <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+            <button class="btn btn-secondary" @click="showTransferModal = false">{{ $t('common.cancel') }}</button>
+            <button class="btn btn-primary" :disabled="!transferUserId" @click="doTransfer">{{ $t('pool.transfer') }}</button>
+          </div>
         </div>
       </div>
     </div>

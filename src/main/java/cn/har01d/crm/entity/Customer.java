@@ -27,6 +27,17 @@ public class Customer {
     @Enumerated(EnumType.STRING)
     private CustomerStatus status = CustomerStatus.LEAD;
 
+    @Enumerated(EnumType.STRING)
+    private CustomerSource source;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "owner_id")
+    private User owner;
+
+    private boolean inPool;
+
+    private LocalDateTime poolReleasedAt;
+
     private String industry;
 
     private String address;
@@ -57,7 +68,11 @@ public class Customer {
     }
 
     public enum CustomerStatus {
-        LEAD, PROSPECT, CUSTOMER, INACTIVE
+        LEAD, PROSPECT, OPPORTUNITY, CUSTOMER, REPEAT, INACTIVE
+    }
+
+    public enum CustomerSource {
+        WEBSITE, ADVERTISING, REFERRAL, IMPORT, SOCIAL_MEDIA, EXHIBITION, COLD_CALL, OTHER
     }
 
     public Long getId() { return id; }
@@ -84,4 +99,12 @@ public class Customer {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public Set<Tag> getTags() { return tags; }
     public void setTags(Set<Tag> tags) { this.tags = tags; }
+    public CustomerSource getSource() { return source; }
+    public void setSource(CustomerSource source) { this.source = source; }
+    public User getOwner() { return owner; }
+    public void setOwner(User owner) { this.owner = owner; }
+    public boolean isInPool() { return inPool; }
+    public void setInPool(boolean inPool) { this.inPool = inPool; }
+    public LocalDateTime getPoolReleasedAt() { return poolReleasedAt; }
+    public void setPoolReleasedAt(LocalDateTime poolReleasedAt) { this.poolReleasedAt = poolReleasedAt; }
 }

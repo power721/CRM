@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -47,12 +48,11 @@ public class DashboardController {
         data.put("pipelineValue", dealRepository.totalPipelineAmount());
         data.put("recentActivities", activityRepository.findTop10ByOrderByCreatedAtDesc().stream().map(ActivityVO::from).toList());
         data.put("pendingActivities", activityRepository.findByCompletedFalseOrderByDueDateAsc().size());
-        data.put("customersByStatus", Map.of(
-                "LEAD", customerRepository.countByStatus(Customer.CustomerStatus.LEAD),
-                "PROSPECT", customerRepository.countByStatus(Customer.CustomerStatus.PROSPECT),
-                "CUSTOMER", customerRepository.countByStatus(Customer.CustomerStatus.CUSTOMER),
-                "INACTIVE", customerRepository.countByStatus(Customer.CustomerStatus.INACTIVE)
-        ));
+        Map<String, Long> customersByStatus = new LinkedHashMap<>();
+        for (Customer.CustomerStatus s : Customer.CustomerStatus.values()) {
+            customersByStatus.put(s.name(), customerRepository.countByStatus(s));
+        }
+        data.put("customersByStatus", customersByStatus);
         data.put("dealsByStage", Map.of(
                 "QUALIFICATION", dealRepository.countByStage(Deal.DealStage.QUALIFICATION),
                 "PROPOSAL", dealRepository.countByStage(Deal.DealStage.PROPOSAL),

@@ -25,6 +25,7 @@ import CalendarView from './views/CalendarView.vue'
 import EmailTemplateForm from './views/EmailTemplateForm.vue'
 import AuditLogs from './views/AuditLogs.vue'
 import Tags from './views/Tags.vue'
+import SeaPool from './views/SeaPool.vue'
 
 const routes = [
   { path: '/login', name: 'Login', component: Login, meta: { public: true } },
@@ -33,6 +34,7 @@ const routes = [
   { path: '/customers/new', name: 'NewCustomer', component: CustomerForm },
   { path: '/customers/:id/edit', name: 'EditCustomer', component: CustomerForm },
   { path: '/tags', name: 'Tags', component: Tags },
+  { path: '/pool', name: 'SeaPool', component: SeaPool },
   { path: '/contacts', name: 'Contacts', component: Contacts },
   { path: '/contacts/new', name: 'NewContact', component: ContactForm },
   { path: '/contacts/:id/edit', name: 'EditContact', component: ContactForm },

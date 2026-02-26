@@ -178,7 +178,9 @@ select.form-control {
 
 .badge-lead { background: #dbeafe; color: #1d4ed8; }
 .badge-prospect { background: #fef3c7; color: #92400e; }
+.badge-opportunity { background: #ede9fe; color: #6d28d9; }
 .badge-customer { background: #d1fae5; color: #065f46; }
+.badge-repeat { background: #dcfce7; color: #15803d; }
 .badge-inactive { background: #f1f5f9; color: #64748b; }
 
 .badge-qualification { background: #dbeafe; color: #1d4ed8; }

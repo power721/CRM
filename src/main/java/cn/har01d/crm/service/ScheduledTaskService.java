@@ -3,6 +3,7 @@ package cn.har01d.crm.service;
 import cn.har01d.crm.entity.*;
 import cn.har01d.crm.repository.ActivityRepository;
 import cn.har01d.crm.repository.ContractRepository;
+import cn.har01d.crm.repository.FollowUpPlanRepository;
 import cn.har01d.crm.repository.PaymentRepository;
 import cn.har01d.crm.repository.QuoteRepository;
 import cn.har01d.crm.service.NotificationService;
@@ -26,6 +27,7 @@ public class ScheduledTaskService {
     private final QuoteRepository quoteRepository;
     private final ContractRepository contractRepository;
     private final PaymentRepository paymentRepository;
+    private final FollowUpPlanRepository followUpPlanRepository;
     private final WorkflowService workflowService;
     private final NotificationService notificationService;
 
@@ -33,12 +35,14 @@ public class ScheduledTaskService {
                                 QuoteRepository quoteRepository,
                                 ContractRepository contractRepository,
                                 PaymentRepository paymentRepository,
+                                FollowUpPlanRepository followUpPlanRepository,
                                 WorkflowService workflowService,
                                 NotificationService notificationService) {
         this.activityRepository = activityRepository;
         this.quoteRepository = quoteRepository;
         this.contractRepository = contractRepository;
         this.paymentRepository = paymentRepository;
+        this.followUpPlanRepository = followUpPlanRepository;
         this.workflowService = workflowService;
         this.notificationService = notificationService;
     }
@@ -137,6 +141,40 @@ public class ScheduledTaskService {
         }
         if (!overdue.isEmpty()) {
             log.info("Marked {} payments as overdue", overdue.size());
+        }
+    }
+
+    @Scheduled(fixedRate = 600000)
+    public void checkFollowUpPlanReminders() {
+        List<FollowUpPlan> toRemind = followUpPlanRepository
+                .findByRemindedFalseAndReminderTimeBefore(LocalDateTime.now());
+        for (FollowUpPlan plan : toRemind) {
+            plan.setReminded(true);
+            followUpPlanRepository.save(plan);
+            if (plan.getUser() != null) {
+                String customerName = plan.getCustomer() != null ? plan.getCustomer().getName() : "";
+                notificationService.notifyUser(plan.getUser().getId(),
+                        Notification.NotificationType.GENERAL,
+                        "Follow-up Reminder: " + plan.getSubject(),
+                        "Reminder: Follow up with customer '" + customerName + "' - " + plan.getSubject(),
+                        "/customers/" + (plan.getCustomer() != null ? plan.getCustomer().getId() : "") + "/detail");
+            }
+        }
+        if (!toRemind.isEmpty()) {
+            log.info("Sent {} follow-up plan reminders", toRemind.size());
+        }
+    }
+
+    @Scheduled(fixedRate = 3600000)
+    public void checkOverdueFollowUpPlans() {
+        List<FollowUpPlan> overduePlans = followUpPlanRepository
+                .findByStatusAndPlannedTimeBefore(FollowUpPlan.PlanStatus.PENDING, LocalDateTime.now());
+        for (FollowUpPlan plan : overduePlans) {
+            plan.setStatus(FollowUpPlan.PlanStatus.OVERDUE);
+            followUpPlanRepository.save(plan);
+        }
+        if (!overduePlans.isEmpty()) {
+            log.info("Marked {} follow-up plans as overdue", overduePlans.size());
         }
     }
 }

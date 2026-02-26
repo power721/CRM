@@ -186,7 +186,7 @@ onMounted(() => { load(); loadTags(); loadUsers() })
         </thead>
         <tbody>
           <tr v-for="c in customers" :key="c.id">
-            <td><strong>{{ c.name }}</strong></td>
+            <td><router-link :to="`/customers/${c.id}/detail`" class="customer-link"><strong>{{ c.name }}</strong></router-link></td>
             <td>{{ c.email }}</td>
             <td>{{ c.phone }}</td>
             <td>{{ c.company }}</td>
@@ -321,4 +321,6 @@ onMounted(() => { load(); loadTags(); loadUsers() })
 }
 .tag-option:hover { transform: scale(1.05); }
 .empty-hint { color: #94a3b8; font-size: 0.9rem; }
+.customer-link { color: inherit; text-decoration: none; }
+.customer-link:hover { color: #38bdf8; }
 </style>

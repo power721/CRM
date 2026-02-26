@@ -167,6 +167,24 @@ export default {
   getEmailLogs() { return api.get('/emails/logs') },
   getEmailLogsByEntity(entityType, entityId) { return api.get('/emails/logs/entity', { params: { entityType, entityId } }) },
 
+  // Follow-up Records
+  getFollowUpRecords(params) { return api.get('/follow-up-records', { params }) },
+  getFollowUpRecordsByCustomer(customerId) { return api.get(`/follow-up-records/customer/${customerId}`) },
+  getFollowUpRecord(id) { return api.get(`/follow-up-records/${id}`) },
+  createFollowUpRecord(data) { return api.post('/follow-up-records', data) },
+  updateFollowUpRecord(id, data) { return api.put(`/follow-up-records/${id}`, data) },
+  deleteFollowUpRecord(id) { return api.delete(`/follow-up-records/${id}`) },
+
+  // Follow-up Plans
+  getFollowUpPlans(params) { return api.get('/follow-up-plans', { params }) },
+  getFollowUpPlansByCustomer(customerId) { return api.get(`/follow-up-plans/customer/${customerId}`) },
+  getFollowUpPlan(id) { return api.get(`/follow-up-plans/${id}`) },
+  createFollowUpPlan(data) { return api.post('/follow-up-plans', data) },
+  updateFollowUpPlan(id, data) { return api.put(`/follow-up-plans/${id}`, data) },
+  completeFollowUpPlan(id, data) { return api.put(`/follow-up-plans/${id}/complete`, data) },
+  cancelFollowUpPlan(id) { return api.put(`/follow-up-plans/${id}/cancel`) },
+  deleteFollowUpPlan(id) { return api.delete(`/follow-up-plans/${id}`) },
+
   // Audit Logs
   getAuditLogs(params) { return api.get('/audit-logs', { params }) },
 

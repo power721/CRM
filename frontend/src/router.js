@@ -11,6 +11,7 @@ import DealForm from './views/DealForm.vue'
 import Activities from './views/Activities.vue'
 import ActivityForm from './views/ActivityForm.vue'
 import Users from './views/Users.vue'
+import Notifications from './views/Notifications.vue'
 
 const routes = [
   { path: '/login', name: 'Login', component: Login, meta: { public: true } },
@@ -27,6 +28,7 @@ const routes = [
   { path: '/activities', name: 'Activities', component: Activities },
   { path: '/activities/new', name: 'NewActivity', component: ActivityForm },
   { path: '/activities/:id/edit', name: 'EditActivity', component: ActivityForm },
+  { path: '/notifications', name: 'Notifications', component: Notifications },
   { path: '/users', name: 'Users', component: Users, meta: { requiresAdmin: true } },
 ]
 

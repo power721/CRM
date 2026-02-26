@@ -1,7 +1,9 @@
 package cn.har01d.crm.controller;
 
 import cn.har01d.crm.entity.Deal;
+import cn.har01d.crm.entity.Notification;
 import cn.har01d.crm.repository.DealRepository;
+import cn.har01d.crm.service.NotificationService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,9 +16,11 @@ import java.util.List;
 public class DealController {
 
     private final DealRepository repository;
+    private final NotificationService notificationService;
 
-    public DealController(DealRepository repository) {
+    public DealController(DealRepository repository, NotificationService notificationService) {
         this.repository = repository;
+        this.notificationService = notificationService;
     }
 
     @GetMapping
@@ -41,20 +45,36 @@ public class DealController {
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public Deal create(@Valid @RequestBody Deal deal) {
-        return repository.save(deal);
+        Deal saved = repository.save(deal);
+        notificationService.notifyAllManagers(Notification.NotificationType.DEAL_CREATED,
+                "New Deal: " + saved.getTitle(),
+                "A new deal '" + saved.getTitle() + "' has been created.",
+                "/deals");
+        return saved;
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Deal> update(@PathVariable Long id, @Valid @RequestBody Deal deal) {
         return repository.findById(id).map(existing -> {
+            Deal.DealStage oldStage = existing.getStage();
             existing.setTitle(deal.getTitle());
             existing.setAmount(deal.getAmount());
             existing.setStage(deal.getStage());
             existing.setCustomer(deal.getCustomer());
             existing.setExpectedCloseDate(deal.getExpectedCloseDate());
             existing.setDescription(deal.getDescription());
-            return ResponseEntity.ok(repository.save(existing));
+            Deal saved = repository.save(existing);
+            if (oldStage != deal.getStage()) {
+                Notification.NotificationType type = Notification.NotificationType.DEAL_STAGE_CHANGED;
+                if (deal.getStage() == Deal.DealStage.CLOSED_WON) type = Notification.NotificationType.DEAL_WON;
+                if (deal.getStage() == Deal.DealStage.CLOSED_LOST) type = Notification.NotificationType.DEAL_LOST;
+                notificationService.notifyAllManagers(type,
+                        "Deal Updated: " + saved.getTitle(),
+                        "Deal '" + saved.getTitle() + "' stage changed from " + oldStage + " to " + saved.getStage(),
+                        "/deals");
+            }
+            return ResponseEntity.ok(saved);
         }).orElse(ResponseEntity.notFound().build());
     }
 

@@ -1,15 +1,35 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import auth from './auth.js'
+import api from './api.js'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const sidebarCollapsed = ref(false)
+const unreadCount = ref(0)
+let pollTimer = null
 
 const isLoginPage = computed(() => route.path === '/login')
+
+async function fetchUnreadCount() {
+  if (!auth.isLoggedIn) return
+  try {
+    const res = await api.getUnreadCount()
+    unreadCount.value = res.data.count
+  } catch (e) { /* ignore */ }
+}
+
+onMounted(() => {
+  fetchUnreadCount()
+  pollTimer = setInterval(fetchUnreadCount, 30000)
+})
+
+onUnmounted(() => {
+  if (pollTimer) clearInterval(pollTimer)
+})
 
 const navItems = [
   { path: '/', labelKey: 'nav.dashboard', icon: '📊' },
@@ -56,6 +76,14 @@ function logout() {
         >
           <span class="nav-icon">{{ item.icon }}</span>
           <span v-if="!sidebarCollapsed" class="nav-label">{{ $t(item.labelKey) }}</span>
+        </router-link>
+        <router-link
+          to="/notifications"
+          class="nav-item"
+          active-class="active"
+        >
+          <span class="nav-icon notif-icon-wrap">🔔<span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span></span>
+          <span v-if="!sidebarCollapsed" class="nav-label">{{ $t('nav.notifications') }}</span>
         </router-link>
         <router-link
           v-if="auth.isAdmin()"
@@ -172,6 +200,25 @@ function logout() {
 .nav-icon {
   font-size: 1.2rem;
   flex-shrink: 0;
+}
+
+.notif-icon-wrap {
+  position: relative;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  background: #ef4444;
+  color: white;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 10px;
+  min-width: 16px;
+  text-align: center;
+  line-height: 1.2;
 }
 
 .main-content {

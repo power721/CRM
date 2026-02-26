@@ -70,4 +70,11 @@ export default {
   updateUser(id, data) { return api.put(`/users/${id}`, data) },
   deleteUser(id) { return api.delete(`/users/${id}`) },
   getRoles() { return api.get('/users/roles') },
+
+  // Notifications
+  getNotifications(unreadOnly = false) { return api.get('/notifications', { params: { unreadOnly } }) },
+  getUnreadCount() { return api.get('/notifications/count') },
+  markNotificationRead(id) { return api.put(`/notifications/${id}/read`) },
+  markAllNotificationsRead() { return api.put('/notifications/read-all') },
+  deleteNotification(id) { return api.delete(`/notifications/${id}`) },
 }

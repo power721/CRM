@@ -6,6 +6,7 @@ export default {
     deals: '거래',
     activities: '활동',
     users: '사용자',
+    notifications: '알림',
   },
   auth: {
     login: '로그인',
@@ -14,6 +15,14 @@ export default {
     password: '비밀번호',
     loginFailed: '로그인에 실패했습니다. 자격 증명을 확인해 주세요.',
     defaultAccounts: '기본 계정',
+  },
+  notifications: {
+    title: '알림',
+    all: '전체',
+    unreadOnly: '읽지 않음',
+    markAllRead: '모두 읽음으로 표시',
+    markRead: '읽음으로 표시',
+    noNotifications: '알림이 없습니다',
   },
   users: {
     title: '사용자 관리',

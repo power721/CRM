@@ -6,6 +6,7 @@ export default {
     deals: '交易',
     activities: '活動',
     users: '用戶',
+    notifications: '通知',
   },
   auth: {
     login: '登入',
@@ -14,6 +15,14 @@ export default {
     password: '密碼',
     loginFailed: '登入失敗，請檢查您的憑證。',
     defaultAccounts: '預設帳戶',
+  },
+  notifications: {
+    title: '通知',
+    all: '全部',
+    unreadOnly: '未讀',
+    markAllRead: '全部標記已讀',
+    markRead: '標記已讀',
+    noNotifications: '暫無通知',
   },
   users: {
     title: '用戶管理',

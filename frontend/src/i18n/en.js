@@ -6,6 +6,7 @@ export default {
     deals: 'Deals',
     activities: 'Activities',
     users: 'Users',
+    notifications: 'Notifications',
   },
   auth: {
     login: 'Login',
@@ -14,6 +15,14 @@ export default {
     password: 'Password',
     loginFailed: 'Login failed. Please check your credentials.',
     defaultAccounts: 'Default accounts',
+  },
+  notifications: {
+    title: 'Notifications',
+    all: 'All',
+    unreadOnly: 'Unread',
+    markAllRead: 'Mark All Read',
+    markRead: 'Mark as read',
+    noNotifications: 'No notifications',
   },
   users: {
     title: 'User Management',

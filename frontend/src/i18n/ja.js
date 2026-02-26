@@ -6,6 +6,7 @@ export default {
     deals: '商談',
     activities: 'アクティビティ',
     users: 'ユーザー',
+    notifications: '通知',
   },
   auth: {
     login: 'ログイン',
@@ -14,6 +15,14 @@ export default {
     password: 'パスワード',
     loginFailed: 'ログインに失敗しました。認証情報を確認してください。',
     defaultAccounts: 'デフォルトアカウント',
+  },
+  notifications: {
+    title: '通知',
+    all: 'すべて',
+    unreadOnly: '未読',
+    markAllRead: 'すべて既読にする',
+    markRead: '既読にする',
+    noNotifications: '通知はありません',
   },
   users: {
     title: 'ユーザー管理',

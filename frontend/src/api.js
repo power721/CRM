@@ -107,6 +107,11 @@ export default {
   toggleWorkflowRule(id) { return api.put(`/workflows/${id}/toggle`) },
   deleteWorkflowRule(id) { return api.delete(`/workflows/${id}`) },
 
+  // Reports
+  getSalesTrends(months = 12) { return api.get('/reports/sales-trends', { params: { months } }) },
+  getPerformanceReport() { return api.get('/reports/performance') },
+  getConversionAnalysis() { return api.get('/reports/conversion') },
+
   // Import/Export
   exportCsv(entity) { return api.get(`/import-export/export/${entity}/csv`, { responseType: 'blob' }) },
   exportExcel(entity) { return api.get(`/import-export/export/${entity}/excel`, { responseType: 'blob' }) },

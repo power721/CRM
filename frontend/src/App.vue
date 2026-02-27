@@ -76,8 +76,30 @@ const navGroups = [
   {
     labelKey: 'nav.group.analytics',
     items: [
+      { path: '/sales-funnel', labelKey: 'nav.salesFunnel', icon: '🔻' },
+      { path: '/sales-ranking', labelKey: 'nav.salesRanking', icon: '🏆' },
+      { path: '/rfm', labelKey: 'nav.rfm', icon: '💎' },
+      { path: '/custom-reports', labelKey: 'nav.customReports', icon: '📝' },
       { path: '/reports', labelKey: 'nav.reports', icon: '📈' },
-      { path: '/audit-logs', labelKey: 'nav.auditLogs', icon: '🔍' },
+      { path: '/predictive', labelKey: 'nav.predictive', icon: '🔮' },
+    ],
+  },
+  {
+    labelKey: 'nav.group.advanced',
+    items: [
+      { path: '/workflow-designer', labelKey: 'nav.workflowDesigner', icon: '⚡' },
+      { path: '/organizations', labelKey: 'nav.organizations', icon: '🏢' },
+      { path: '/currencies', labelKey: 'nav.currencies', icon: '💱' },
+    ],
+  },
+  {
+    labelKey: 'nav.group.system',
+    items: [
+      { path: '/role-management', labelKey: 'nav.roleManagement', icon: '🔐' },
+      { path: '/approval-flows', labelKey: 'nav.approvalFlows', icon: '✅' },
+      { path: '/operation-logs', labelKey: 'nav.operationLogs', icon: '🔍' },
+      { path: '/api-docs', labelKey: 'nav.apiDocs', icon: '📡' },
+      { path: '/data-import-export', labelKey: 'nav.dataImportExport', icon: '📦' },
     ],
   },
 ]

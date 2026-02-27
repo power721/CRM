@@ -1,9 +1,6 @@
 package cn.har01d.crm.service;
 
-import cn.har01d.crm.entity.Campaign;
-import cn.har01d.crm.entity.Customer;
-import cn.har01d.crm.entity.Deal;
-import cn.har01d.crm.entity.Lead;
+import cn.har01d.crm.entity.*;
 import cn.har01d.crm.repository.*;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +9,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -23,17 +21,26 @@ public class ReportService {
     private final ActivityRepository activityRepository;
     private final LeadRepository leadRepository;
     private final CampaignRepository campaignRepository;
+    private final PaymentRepository paymentRepository;
+    private final TicketRepository ticketRepository;
+    private final SatisfactionSurveyRepository surveyRepository;
 
     public ReportService(DealRepository dealRepository,
                          CustomerRepository customerRepository,
                          ActivityRepository activityRepository,
                          LeadRepository leadRepository,
-                         CampaignRepository campaignRepository) {
+                         CampaignRepository campaignRepository,
+                         PaymentRepository paymentRepository,
+                         TicketRepository ticketRepository,
+                         SatisfactionSurveyRepository surveyRepository) {
         this.dealRepository = dealRepository;
         this.customerRepository = customerRepository;
         this.activityRepository = activityRepository;
         this.leadRepository = leadRepository;
         this.campaignRepository = campaignRepository;
+        this.paymentRepository = paymentRepository;
+        this.ticketRepository = ticketRepository;
+        this.surveyRepository = surveyRepository;
     }
 
     public Map<String, Object> getSalesTrends(int months) {
@@ -355,6 +362,316 @@ public class ReportService {
         return result;
     }
 
+    public Map<String, Object> getSalesFunnel() {
+        List<Deal> allDeals = dealRepository.findAll();
+        long total = allDeals.size();
+        if (total == 0) {
+            return Map.of("stages", List.of(), "totalDeals", 0, "totalValue", BigDecimal.ZERO);
+        }
+
+        long qualification = allDeals.stream().filter(d -> d.getStage().ordinal() >= Deal.DealStage.QUALIFICATION.ordinal()).count();
+        long proposal = allDeals.stream().filter(d -> d.getStage().ordinal() >= Deal.DealStage.PROPOSAL.ordinal()).count();
+        long negotiation = allDeals.stream().filter(d -> d.getStage().ordinal() >= Deal.DealStage.NEGOTIATION.ordinal()).count();
+        long won = allDeals.stream().filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON).count();
+        long lost = allDeals.stream().filter(d -> d.getStage() == Deal.DealStage.CLOSED_LOST).count();
+        long closed = won + lost;
+
+        List<Map<String, Object>> stages = new ArrayList<>();
+        stages.add(funnelStage("QUALIFICATION", qualification, total, sumAmount(allDeals, d -> true)));
+        stages.add(funnelStage("PROPOSAL", proposal, total, sumAmount(allDeals, d -> d.getStage().ordinal() >= Deal.DealStage.PROPOSAL.ordinal())));
+        stages.add(funnelStage("NEGOTIATION", negotiation, total, sumAmount(allDeals, d -> d.getStage().ordinal() >= Deal.DealStage.NEGOTIATION.ordinal())));
+        stages.add(funnelStage("CLOSED_WON", won, total, sumAmount(allDeals, d -> d.getStage() == Deal.DealStage.CLOSED_WON)));
+
+        // Stage-to-stage conversion rates
+        List<Map<String, Object>> conversions = new ArrayList<>();
+        conversions.add(Map.of("from", "QUALIFICATION", "to", "PROPOSAL", "rate", total > 0 ? round((double) proposal / total * 100) : 0));
+        conversions.add(Map.of("from", "PROPOSAL", "to", "NEGOTIATION", "rate", proposal > 0 ? round((double) negotiation / proposal * 100) : 0));
+        conversions.add(Map.of("from", "NEGOTIATION", "to", "CLOSED_WON", "rate", negotiation > 0 ? round((double) won / negotiation * 100) : 0));
+
+        // Average time in each stage (days)
+        Map<String, Object> avgCycleDays = new LinkedHashMap<>();
+        for (Deal.DealStage stage : List.of(Deal.DealStage.QUALIFICATION, Deal.DealStage.PROPOSAL, Deal.DealStage.NEGOTIATION)) {
+            List<Deal> stageDeals = allDeals.stream().filter(d -> d.getStage() == stage).toList();
+            if (!stageDeals.isEmpty()) {
+                double avg = stageDeals.stream()
+                        .mapToLong(d -> ChronoUnit.DAYS.between(d.getCreatedAt().toLocalDate(), LocalDate.now()))
+                        .average().orElse(0);
+                avgCycleDays.put(stage.name(), Math.round(avg));
+            }
+        }
+        // Won deals cycle time
+        List<Deal> wonDeals = allDeals.stream().filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON).toList();
+        if (!wonDeals.isEmpty()) {
+            double avgWonCycle = wonDeals.stream()
+                    .mapToLong(d -> ChronoUnit.DAYS.between(d.getCreatedAt().toLocalDate(), d.getUpdatedAt().toLocalDate()))
+                    .average().orElse(0);
+            avgCycleDays.put("CLOSED_WON", Math.round(avgWonCycle));
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("stages", stages);
+        result.put("conversions", conversions);
+        result.put("avgCycleDays", avgCycleDays);
+        result.put("totalDeals", total);
+        result.put("totalWon", won);
+        result.put("totalLost", lost);
+        result.put("winRate", closed > 0 ? round((double) won / closed * 100) : 0);
+        return result;
+    }
+
+    private Map<String, Object> funnelStage(String name, long count, long total, BigDecimal value) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("stage", name);
+        m.put("count", count);
+        m.put("percentage", total > 0 ? round((double) count / total * 100) : 0);
+        m.put("value", value);
+        return m;
+    }
+
+    private BigDecimal sumAmount(List<Deal> deals, java.util.function.Predicate<Deal> filter) {
+        return deals.stream().filter(filter)
+                .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public Map<String, Object> getSalesRanking() {
+        List<Deal> wonDeals = dealRepository.findByStage(Deal.DealStage.CLOSED_WON);
+        List<Deal> allDeals = dealRepository.findAll();
+
+        // Group won deals by owner (through customer.owner)
+        Map<Long, List<Deal>> byOwner = new LinkedHashMap<>();
+        Map<Long, String> ownerNames = new LinkedHashMap<>();
+        for (Deal d : wonDeals) {
+            if (d.getCustomer() != null && d.getCustomer().getOwner() != null) {
+                Long ownerId = d.getCustomer().getOwner().getId();
+                byOwner.computeIfAbsent(ownerId, k -> new ArrayList<>()).add(d);
+                ownerNames.put(ownerId, d.getCustomer().getOwner().getDisplayName());
+            }
+        }
+
+        // All deals by owner for win rate calculation
+        Map<Long, Long> totalDealsByOwner = new LinkedHashMap<>();
+        for (Deal d : allDeals) {
+            if (d.getCustomer() != null && d.getCustomer().getOwner() != null) {
+                Long ownerId = d.getCustomer().getOwner().getId();
+                totalDealsByOwner.merge(ownerId, 1L, Long::sum);
+            }
+        }
+
+        List<Map<String, Object>> rankings = new ArrayList<>();
+        for (var entry : byOwner.entrySet()) {
+            Long ownerId = entry.getKey();
+            List<Deal> deals = entry.getValue();
+            BigDecimal totalAmount = deals.stream()
+                    .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            long wonCount = deals.size();
+            long totalCount = totalDealsByOwner.getOrDefault(ownerId, wonCount);
+            double winRate = totalCount > 0 ? round((double) wonCount / totalCount * 100) : 0;
+            BigDecimal avgDeal = wonCount > 0 ? totalAmount.divide(BigDecimal.valueOf(wonCount), 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+
+            Map<String, Object> rank = new LinkedHashMap<>();
+            rank.put("ownerId", ownerId);
+            rank.put("ownerName", ownerNames.get(ownerId));
+            rank.put("totalAmount", totalAmount);
+            rank.put("dealCount", wonCount);
+            rank.put("avgDealSize", avgDeal);
+            rank.put("winRate", winRate);
+            rankings.add(rank);
+        }
+
+        rankings.sort((a, b) -> ((BigDecimal) b.get("totalAmount")).compareTo((BigDecimal) a.get("totalAmount")));
+
+        // Add rank number
+        for (int i = 0; i < rankings.size(); i++) {
+            rankings.get(i).put("rank", i + 1);
+        }
+
+        // Monthly rankings (last 6 months)
+        List<Map<String, Object>> monthlyRankings = new ArrayList<>();
+        LocalDate now = LocalDate.now();
+        for (int i = 5; i >= 0; i--) {
+            YearMonth ym = YearMonth.from(now.minusMonths(i));
+            BigDecimal monthTotal = wonDeals.stream()
+                    .filter(d -> d.getUpdatedAt() != null && YearMonth.from(d.getUpdatedAt()).equals(ym))
+                    .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            long monthCount = wonDeals.stream()
+                    .filter(d -> d.getUpdatedAt() != null && YearMonth.from(d.getUpdatedAt()).equals(ym))
+                    .count();
+            monthlyRankings.add(Map.of("month", ym.toString(), "amount", monthTotal, "count", monthCount));
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("rankings", rankings);
+        result.put("monthlyTotals", monthlyRankings);
+        result.put("totalWonAmount", wonDeals.stream()
+                .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+        result.put("totalWonDeals", wonDeals.size());
+        return result;
+    }
+
+    public Map<String, Object> getRfmAnalysis() {
+        List<Customer> allCustomers = customerRepository.findAll();
+        List<Deal> wonDeals = dealRepository.findByStage(Deal.DealStage.CLOSED_WON);
+        LocalDate now = LocalDate.now();
+
+        // Build per-customer RFM data
+        Map<Long, LocalDate> lastDealDate = new LinkedHashMap<>();
+        Map<Long, Integer> frequency = new LinkedHashMap<>();
+        Map<Long, BigDecimal> monetary = new LinkedHashMap<>();
+
+        for (Deal d : wonDeals) {
+            if (d.getCustomer() == null) continue;
+            Long cid = d.getCustomer().getId();
+            LocalDate dealDate = d.getUpdatedAt() != null ? d.getUpdatedAt().toLocalDate() : d.getCreatedAt().toLocalDate();
+            lastDealDate.merge(cid, dealDate, (a, b) -> a.isAfter(b) ? a : b);
+            frequency.merge(cid, 1, Integer::sum);
+            monetary.merge(cid, d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO, BigDecimal::add);
+        }
+
+        List<Map<String, Object>> rfmList = new ArrayList<>();
+        for (Customer c : allCustomers) {
+            Long cid = c.getId();
+            if (!frequency.containsKey(cid)) continue; // skip customers with no won deals
+
+            long recencyDays = ChronoUnit.DAYS.between(lastDealDate.get(cid), now);
+            int freq = frequency.getOrDefault(cid, 0);
+            BigDecimal money = monetary.getOrDefault(cid, BigDecimal.ZERO);
+
+            Map<String, Object> rfm = new LinkedHashMap<>();
+            rfm.put("customerId", cid);
+            rfm.put("customerName", c.getName());
+            rfm.put("company", c.getCompany());
+            rfm.put("recencyDays", recencyDays);
+            rfm.put("frequency", freq);
+            rfm.put("monetary", money);
+            rfmList.add(rfm);
+        }
+
+        // Score RFM (1-5 quintiles)
+        if (!rfmList.isEmpty()) {
+            scoreRfm(rfmList, "recencyDays", "rScore", true); // lower recency = higher score
+            scoreRfm(rfmList, "frequency", "fScore", false);
+            scoreRfm(rfmList, "monetary", "mScore", false);
+
+            for (Map<String, Object> rfm : rfmList) {
+                int r = (int) rfm.get("rScore");
+                int f = (int) rfm.get("fScore");
+                int m = (int) rfm.get("mScore");
+                rfm.put("totalScore", r + f + m);
+                rfm.put("segment", classifyRfm(r, f, m));
+            }
+        }
+
+        // Sort by total score descending
+        rfmList.sort((a, b) -> Integer.compare((int) b.get("totalScore"), (int) a.get("totalScore")));
+
+        // Segment summary
+        Map<String, Long> segmentCounts = new LinkedHashMap<>();
+        for (Map<String, Object> rfm : rfmList) {
+            segmentCounts.merge((String) rfm.get("segment"), 1L, Long::sum);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("customers", rfmList);
+        result.put("segments", segmentCounts);
+        result.put("totalAnalyzed", rfmList.size());
+        return result;
+    }
+
+    private void scoreRfm(List<Map<String, Object>> list, String field, String scoreField, boolean reverse) {
+        list.sort((a, b) -> {
+            Comparable va = (Comparable) a.get(field);
+            Comparable vb = (Comparable) b.get(field);
+            return reverse ? vb.compareTo(va) : va.compareTo(vb);
+        });
+        int size = list.size();
+        for (int i = 0; i < size; i++) {
+            int score = Math.min(5, (i * 5 / size) + 1);
+            list.get(i).put(scoreField, score);
+        }
+    }
+
+    private String classifyRfm(int r, int f, int m) {
+        if (r >= 4 && f >= 4 && m >= 4) return "CHAMPION";
+        if (r >= 3 && f >= 3 && m >= 3) return "LOYAL";
+        if (r >= 4 && f <= 2) return "NEW_CUSTOMER";
+        if (r <= 2 && f >= 3 && m >= 3) return "AT_RISK";
+        if (r <= 2 && f <= 2) return "LOST";
+        if (f >= 3) return "POTENTIAL_LOYALIST";
+        return "NEED_ATTENTION";
+    }
+
+    public Map<String, Object> getDashboardSummary() {
+        Map<String, Object> result = new LinkedHashMap<>();
+
+        // Core stats
+        long totalCustomers = customerRepository.count();
+        List<Deal> allDeals = dealRepository.findAll();
+        long wonDeals = allDeals.stream().filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON).count();
+        long openDeals = allDeals.stream().filter(d -> d.getStage() != Deal.DealStage.CLOSED_WON && d.getStage() != Deal.DealStage.CLOSED_LOST).count();
+        BigDecimal totalRevenue = allDeals.stream().filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON)
+                .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal pipelineValue = allDeals.stream().filter(d -> d.getStage() != Deal.DealStage.CLOSED_WON && d.getStage() != Deal.DealStage.CLOSED_LOST)
+                .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        result.put("totalCustomers", totalCustomers);
+        result.put("totalDeals", allDeals.size());
+        result.put("wonDeals", wonDeals);
+        result.put("openDeals", openDeals);
+        result.put("totalRevenue", totalRevenue);
+        result.put("pipelineValue", pipelineValue);
+
+        // Win rate
+        long closedDeals = allDeals.stream().filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON || d.getStage() == Deal.DealStage.CLOSED_LOST).count();
+        result.put("winRate", closedDeals > 0 ? round((double) wonDeals / closedDeals * 100) : 0);
+
+        // This month revenue
+        YearMonth thisMonth = YearMonth.now();
+        BigDecimal monthRevenue = allDeals.stream()
+                .filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON && d.getUpdatedAt() != null && YearMonth.from(d.getUpdatedAt()).equals(thisMonth))
+                .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO).reduce(BigDecimal.ZERO, BigDecimal::add);
+        result.put("monthRevenue", monthRevenue);
+
+        // Leads
+        long totalLeads = leadRepository.count();
+        result.put("totalLeads", totalLeads);
+
+        // Tickets
+        long openTickets = ticketRepository.countByStatus(Ticket.TicketStatus.OPEN) + ticketRepository.countByStatus(Ticket.TicketStatus.IN_PROGRESS);
+        result.put("openTickets", openTickets);
+
+        // Satisfaction
+        Double avgRating = surveyRepository.getAverageRating();
+        result.put("avgSatisfaction", avgRating != null ? Math.round(avgRating * 10.0) / 10.0 : 0);
+
+        // Revenue trend (last 6 months)
+        List<Map<String, Object>> revenueTrend = new ArrayList<>();
+        LocalDate now = LocalDate.now();
+        for (int i = 5; i >= 0; i--) {
+            YearMonth ym = YearMonth.from(now.minusMonths(i));
+            BigDecimal monthAmt = allDeals.stream()
+                    .filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON && d.getUpdatedAt() != null && YearMonth.from(d.getUpdatedAt()).equals(ym))
+                    .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO).reduce(BigDecimal.ZERO, BigDecimal::add);
+            long monthCount = allDeals.stream()
+                    .filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON && d.getUpdatedAt() != null && YearMonth.from(d.getUpdatedAt()).equals(ym))
+                    .count();
+            revenueTrend.add(Map.of("month", ym.toString(), "amount", monthAmt, "count", monthCount));
+        }
+        result.put("revenueTrend", revenueTrend);
+
+        // Deal stage distribution
+        Map<String, Long> stageDistribution = new LinkedHashMap<>();
+        for (Deal.DealStage stage : Deal.DealStage.values()) {
+            stageDistribution.put(stage.name(), allDeals.stream().filter(d -> d.getStage() == stage).count());
+        }
+        result.put("stageDistribution", stageDistribution);
+
+        return result;
+    }
+
     private int getDefaultProbability(Deal.DealStage stage) {
         return switch (stage) {
             case QUALIFICATION -> 20;
@@ -367,5 +684,117 @@ public class ReportService {
 
     private double round(double val) {
         return Math.round(val * 10.0) / 10.0;
+    }
+
+    // ==================== Predictive Analytics ====================
+
+    public Map<String, Object> getPredictiveAnalytics() {
+        List<Deal> allDeals = dealRepository.findAll();
+        List<Customer> allCustomers = customerRepository.findAll();
+        LocalDate now = LocalDate.now();
+        Map<String, Object> result = new LinkedHashMap<>();
+
+        // 1. Deal Win Probability predictions for open deals
+        List<Map<String, Object>> dealPredictions = new ArrayList<>();
+        for (Deal d : allDeals) {
+            if (d.getStage() == Deal.DealStage.CLOSED_WON || d.getStage() == Deal.DealStage.CLOSED_LOST) continue;
+            Map<String, Object> dp = new LinkedHashMap<>();
+            dp.put("dealId", d.getId());
+            dp.put("title", d.getTitle());
+            dp.put("amount", d.getAmount());
+            dp.put("stage", d.getStage());
+            dp.put("customer", d.getCustomer() != null ? d.getCustomer().getName() : null);
+
+            int baseProbability = getDefaultProbability(d.getStage());
+            int ageFactor = 0;
+            if (d.getCreatedAt() != null) {
+                long daysOpen = ChronoUnit.DAYS.between(d.getCreatedAt().toLocalDate(), now);
+                if (daysOpen > 90) ageFactor = -15;
+                else if (daysOpen > 60) ageFactor = -10;
+                else if (daysOpen > 30) ageFactor = -5;
+                else if (daysOpen < 7) ageFactor = 5;
+            }
+            int closeFactor = 0;
+            if (d.getExpectedCloseDate() != null) {
+                long daysToClose = ChronoUnit.DAYS.between(now, d.getExpectedCloseDate());
+                if (daysToClose < 0) closeFactor = -20;
+                else if (daysToClose < 7) closeFactor = 5;
+            }
+            int predicted = Math.max(0, Math.min(100, baseProbability + ageFactor + closeFactor));
+            dp.put("winProbability", predicted);
+            dp.put("riskLevel", predicted >= 60 ? "LOW" : predicted >= 30 ? "MEDIUM" : "HIGH");
+            dealPredictions.add(dp);
+        }
+        dealPredictions.sort((a, b) -> (int) b.get("winProbability") - (int) a.get("winProbability"));
+        result.put("dealPredictions", dealPredictions);
+
+        // 2. Customer Churn Risk
+        List<Map<String, Object>> churnRisks = new ArrayList<>();
+        for (Customer c : allCustomers) {
+            if (c.getStatus() == Customer.CustomerStatus.INACTIVE) continue;
+            long daysSinceUpdate = c.getUpdatedAt() != null ? ChronoUnit.DAYS.between(c.getUpdatedAt().toLocalDate(), now) : 999;
+            List<Deal> custDeals = allDeals.stream().filter(d -> d.getCustomer() != null && d.getCustomer().getId().equals(c.getId())).toList();
+            long recentDeals = custDeals.stream().filter(d -> d.getCreatedAt() != null && ChronoUnit.DAYS.between(d.getCreatedAt().toLocalDate(), now) < 90).count();
+            int churnScore = 0;
+            if (daysSinceUpdate > 180) churnScore += 40;
+            else if (daysSinceUpdate > 90) churnScore += 25;
+            else if (daysSinceUpdate > 60) churnScore += 15;
+            if (recentDeals == 0) churnScore += 30;
+            if (custDeals.isEmpty()) churnScore += 20;
+            if (churnScore >= 30) {
+                Map<String, Object> cr = new LinkedHashMap<>();
+                cr.put("customerId", c.getId()); cr.put("name", c.getName()); cr.put("company", c.getCompany());
+                cr.put("status", c.getStatus()); cr.put("churnScore", Math.min(100, churnScore));
+                cr.put("riskLevel", churnScore >= 60 ? "HIGH" : "MEDIUM");
+                cr.put("daysSinceActivity", daysSinceUpdate);
+                cr.put("recentDeals", recentDeals);
+                churnRisks.add(cr);
+            }
+        }
+        churnRisks.sort((a, b) -> (int) b.get("churnScore") - (int) a.get("churnScore"));
+        result.put("churnRisks", churnRisks);
+
+        // 3. Revenue Forecast (next 6 months)
+        List<Map<String, Object>> revenueForecast = new ArrayList<>();
+        BigDecimal avgMonthlyRevenue = BigDecimal.ZERO;
+        int revenueMonths = 0;
+        for (int i = 5; i >= 0; i--) {
+            YearMonth ym = YearMonth.from(now.minusMonths(i));
+            BigDecimal monthRev = allDeals.stream()
+                    .filter(d -> d.getStage() == Deal.DealStage.CLOSED_WON && d.getUpdatedAt() != null && YearMonth.from(d.getUpdatedAt()).equals(ym))
+                    .map(d -> d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            if (monthRev.compareTo(BigDecimal.ZERO) > 0) { avgMonthlyRevenue = avgMonthlyRevenue.add(monthRev); revenueMonths++; }
+        }
+        if (revenueMonths > 0) avgMonthlyRevenue = avgMonthlyRevenue.divide(BigDecimal.valueOf(revenueMonths), 2, java.math.RoundingMode.HALF_UP);
+
+        BigDecimal pipelineValue = allDeals.stream()
+                .filter(d -> d.getStage() != Deal.DealStage.CLOSED_WON && d.getStage() != Deal.DealStage.CLOSED_LOST)
+                .map(d -> {
+                    BigDecimal amt = d.getAmount() != null ? d.getAmount() : BigDecimal.ZERO;
+                    int prob = d.getProbability() != null ? d.getProbability() : getDefaultProbability(d.getStage());
+                    return amt.multiply(BigDecimal.valueOf(prob)).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
+                }).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        for (int i = 1; i <= 6; i++) {
+            YearMonth ym = YearMonth.from(now.plusMonths(i));
+            BigDecimal forecast = avgMonthlyRevenue;
+            if (i <= 2) forecast = forecast.add(pipelineValue.divide(BigDecimal.valueOf(3), 2, java.math.RoundingMode.HALF_UP));
+            Map<String, Object> fm = new LinkedHashMap<>();
+            fm.put("month", ym.toString()); fm.put("forecast", forecast);
+            fm.put("optimistic", forecast.multiply(BigDecimal.valueOf(1.2)).setScale(2, java.math.RoundingMode.HALF_UP));
+            fm.put("pessimistic", forecast.multiply(BigDecimal.valueOf(0.8)).setScale(2, java.math.RoundingMode.HALF_UP));
+            revenueForecast.add(fm);
+        }
+        result.put("revenueForecast", revenueForecast);
+
+        // 4. Summary metrics
+        result.put("avgMonthlyRevenue", avgMonthlyRevenue);
+        result.put("weightedPipelineValue", pipelineValue);
+        result.put("openDeals", dealPredictions.size());
+        result.put("highRiskDeals", dealPredictions.stream().filter(d -> "HIGH".equals(d.get("riskLevel"))).count());
+        result.put("churnRiskCustomers", churnRisks.size());
+
+        return result;
     }
 }

@@ -119,6 +119,25 @@ export default {
   deleteUser(id) { return api.delete(`/users/${id}`) },
   getRoles() { return api.get('/users/roles') },
 
+  // Roles & Permissions (RBAC)
+  getRolesDetailed() { return api.get('/roles') },
+  getRole(id) { return api.get(`/roles/${id}`) },
+  updateRole(id, data) { return api.put(`/roles/${id}`, data) },
+  getPermissions() { return api.get('/roles/permissions') },
+  createPermission(data) { return api.post('/roles/permissions', data) },
+  deletePermission(id) { return api.delete(`/roles/permissions/${id}`) },
+  initPermissions() { return api.post('/roles/permissions/init') },
+
+  // Approval Flows
+  getApprovalFlows(params) { return api.get('/approval-flows', { params }) },
+  getApprovalFlow(id) { return api.get(`/approval-flows/${id}`) },
+  createApprovalFlow(data) { return api.post('/approval-flows', data) },
+  approveFlow(id, data) { return api.put(`/approval-flows/${id}/approve`, data) },
+  rejectFlow(id, data) { return api.put(`/approval-flows/${id}/reject`, data) },
+  cancelFlow(id) { return api.put(`/approval-flows/${id}/cancel`) },
+  deleteApprovalFlow(id) { return api.delete(`/approval-flows/${id}`) },
+  getApprovalStats() { return api.get('/approval-flows/stats') },
+
   // Products
   getProducts(params) { return api.get('/products', { params }) },
   getProduct(id) { return api.get(`/products/${id}`) },
@@ -277,6 +296,47 @@ export default {
   getConversionAnalysis() { return api.get('/reports/conversion') },
   getSalesForecast() { return api.get('/reports/forecast') },
   getChannelAnalytics() { return api.get('/reports/channel-analytics') },
+  getSalesFunnel() { return api.get('/reports/sales-funnel') },
+  getSalesRanking() { return api.get('/reports/sales-ranking') },
+  getRfmAnalysis() { return api.get('/reports/rfm') },
+  getDashboardSummary() { return api.get('/reports/dashboard-summary') },
+  getPredictiveAnalytics() { return api.get('/reports/predictive') },
+
+  // Workflow Automation
+  getWorkflowTemplates(params) { return api.get('/workflow-automation/templates', { params }) },
+  getWorkflowTemplate(id) { return api.get(`/workflow-automation/templates/${id}`) },
+  createWorkflowTemplate(data) { return api.post('/workflow-automation/templates', data) },
+  updateWorkflowTemplate(id, data) { return api.put(`/workflow-automation/templates/${id}`, data) },
+  toggleWorkflowTemplate(id) { return api.put(`/workflow-automation/templates/${id}/toggle`) },
+  deleteWorkflowTemplate(id) { return api.delete(`/workflow-automation/templates/${id}`) },
+  getWorkflowInstances(params) { return api.get('/workflow-automation/instances', { params }) },
+  runWorkflow(templateId, data) { return api.post(`/workflow-automation/instances/${templateId}/run`, data) },
+  cancelWorkflowInstance(id) { return api.put(`/workflow-automation/instances/${id}/cancel`) },
+  getWorkflowStats() { return api.get('/workflow-automation/stats') },
+
+  // Organizations
+  getOrganizations() { return api.get('/organizations') },
+  getOrgTree() { return api.get('/organizations/tree') },
+  getOrganization(id) { return api.get(`/organizations/${id}`) },
+  createOrganization(data) { return api.post('/organizations', data) },
+  updateOrganization(id, data) { return api.put(`/organizations/${id}`, data) },
+  deleteOrganization(id) { return api.delete(`/organizations/${id}`) },
+
+  // Currencies
+  getCurrencies() { return api.get('/currencies') },
+  getAllCurrencies() { return api.get('/currencies/all') },
+  createCurrency(data) { return api.post('/currencies', data) },
+  updateCurrency(id, data) { return api.put(`/currencies/${id}`, data) },
+  deleteCurrency(id) { return api.delete(`/currencies/${id}`) },
+  initCurrencies() { return api.post('/currencies/init') },
+  convertCurrency(from, to, amount) { return api.get('/currencies/convert', { params: { from, to, amount } }) },
+
+  // Custom Reports
+  getCustomReports(params) { return api.get('/custom-reports', { params }) },
+  getCustomReport(id) { return api.get(`/custom-reports/${id}`) },
+  createCustomReport(data) { return api.post('/custom-reports', data) },
+  updateCustomReport(id, data) { return api.put(`/custom-reports/${id}`, data) },
+  deleteCustomReport(id) { return api.delete(`/custom-reports/${id}`) },
 
   // Import/Export
   exportCsv(entity) { return api.get(`/import-export/export/${entity}/csv`, { responseType: 'blob' }) },

@@ -39,4 +39,29 @@ public class ReportController {
     public Map<String, Object> channelAnalytics() {
         return reportService.getChannelAnalytics();
     }
+
+    @GetMapping("/sales-funnel")
+    public Map<String, Object> salesFunnel() {
+        return reportService.getSalesFunnel();
+    }
+
+    @GetMapping("/sales-ranking")
+    public Map<String, Object> salesRanking() {
+        return reportService.getSalesRanking();
+    }
+
+    @GetMapping("/rfm")
+    public Map<String, Object> rfmAnalysis() {
+        return reportService.getRfmAnalysis();
+    }
+
+    @GetMapping("/dashboard-summary")
+    public Map<String, Object> dashboardSummary() {
+        return reportService.getDashboardSummary();
+    }
+
+    @GetMapping("/predictive")
+    public Map<String, Object> predictiveAnalytics() {
+        return reportService.getPredictiveAnalytics();
+    }
 }

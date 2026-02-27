@@ -5,12 +5,14 @@ import api from '../api.js'
 
 const { t, locale } = useI18n()
 const data = ref(null)
+const summary = ref(null)
 const loading = ref(true)
 
 onMounted(async () => {
   try {
-    const res = await api.getDashboard()
-    data.value = res.data
+    const [dashRes, sumRes] = await Promise.all([api.getDashboard(), api.getDashboardSummary()])
+    data.value = dashRes.data
+    summary.value = sumRes.data
   } catch (e) {
     console.error('Failed to load dashboard', e)
   } finally {
@@ -21,7 +23,12 @@ onMounted(async () => {
 function formatCurrency(val) {
   const locMap = { en: 'en-US', zh: 'zh-CN', 'zh-TW': 'zh-TW', ja: 'ja-JP', ko: 'ko-KR' }
   const loc = locMap[locale.value] || 'en-US'
-  return new Intl.NumberFormat(loc, { style: 'currency', currency: 'USD' }).format(val || 0)
+  return new Intl.NumberFormat(loc, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val || 0)
+}
+
+function getMaxTrend() {
+  if (!summary.value?.revenueTrend) return 1
+  return Math.max(...summary.value.revenueTrend.map(m => Number(m.amount) || 0), 1)
 }
 </script>
 
@@ -49,7 +56,7 @@ function formatCurrency(val) {
         </div>
         <div class="stat-card">
           <div class="stat-label">{{ $t('dashboard.wonDeals') }}</div>
-          <div class="stat-value">{{ data.wonDeals }}</div>
+          <div class="stat-value" style="color:#10b981">{{ data.wonDeals }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">{{ $t('dashboard.totalRevenue') }}</div>
@@ -57,11 +64,47 @@ function formatCurrency(val) {
         </div>
         <div class="stat-card">
           <div class="stat-label">{{ $t('dashboard.pipelineValue') }}</div>
-          <div class="stat-value">{{ formatCurrency(data.pipelineValue) }}</div>
+          <div class="stat-value" style="color:#8b5cf6">{{ formatCurrency(data.pipelineValue) }}</div>
+        </div>
+        <div class="stat-card" v-if="summary">
+          <div class="stat-label">{{ $t('dashboard.winRate') }}</div>
+          <div class="stat-value" style="color:#3b82f6">{{ summary.winRate }}%</div>
+        </div>
+        <div class="stat-card" v-if="summary">
+          <div class="stat-label">{{ $t('dashboard.monthRevenue') }}</div>
+          <div class="stat-value" style="color:#f59e0b">{{ formatCurrency(summary.monthRevenue) }}</div>
+        </div>
+        <div class="stat-card" v-if="summary">
+          <div class="stat-label">{{ $t('dashboard.totalLeads') }}</div>
+          <div class="stat-value">{{ summary.totalLeads }}</div>
+        </div>
+        <div class="stat-card" v-if="summary">
+          <div class="stat-label">{{ $t('dashboard.openTickets') }}</div>
+          <div class="stat-value" style="color:#f97316">{{ summary.openTickets }}</div>
+        </div>
+        <div class="stat-card" v-if="summary">
+          <div class="stat-label">{{ $t('dashboard.satisfaction') }}</div>
+          <div class="stat-value" style="color:#10b981">{{ summary.avgSatisfaction }} ★</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">{{ $t('dashboard.pendingActivities') }}</div>
           <div class="stat-value">{{ data.pendingActivities }}</div>
+        </div>
+      </div>
+
+      <!-- Revenue Trend -->
+      <div v-if="summary?.revenueTrend" class="card" style="margin-bottom:20px">
+        <h3>{{ $t('dashboard.revenueTrend') }}</h3>
+        <div class="trend-chart">
+          <div v-for="m in summary.revenueTrend" :key="m.month" class="trend-col">
+            <div class="trend-bar-wrap">
+              <div class="trend-bar" :style="{ height: Math.max(5, Number(m.amount) / getMaxTrend() * 100) + '%' }">
+                <span class="trend-val">{{ formatCurrency(m.amount) }}</span>
+              </div>
+            </div>
+            <div class="trend-month">{{ m.month.slice(5) }}</div>
+            <div class="trend-count">{{ m.count }}{{ $t('ranking.dealsUnit') }}</div>
+          </div>
         </div>
       </div>
 
@@ -129,7 +172,7 @@ function formatCurrency(val) {
 h3 {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #f1f5f9;
   margin-bottom: 16px;
 }
 
@@ -156,7 +199,7 @@ h3 {
 .bar-track {
   flex: 1;
   height: 24px;
-  background: #f1f5f9;
+  background: rgba(255,255,255,0.04);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -170,7 +213,7 @@ h3 {
 .bar-count {
   font-weight: 700;
   font-size: 0.9rem;
-  color: #0f172a;
+  color: #f1f5f9;
   width: 30px;
   text-align: right;
 }
@@ -186,6 +229,14 @@ h3 {
 .bar-negotiation { background: #8b5cf6; }
 .bar-closed_won { background: #10b981; }
 .bar-closed_lost { background: #ef4444; }
+
+.trend-chart { display: flex; gap: 12px; align-items: flex-end; height: 180px; padding-top: 16px; }
+.trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.trend-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.trend-bar { width: 100%; max-width: 60px; background: linear-gradient(180deg, #3b82f6, #6366f1); border-radius: 6px 6px 0 0; display: flex; align-items: flex-start; justify-content: center; min-height: 8px; transition: height 0.5s ease; }
+.trend-val { font-size: 0.62rem; font-weight: 700; color: #fff; padding: 4px 0; white-space: nowrap; }
+.trend-month { font-size: 0.78rem; color: #94a3b8; margin-top: 6px; }
+.trend-count { font-size: 0.7rem; color: #64748b; }
 
 @media (max-width: 768px) {
   .dashboard-grid {

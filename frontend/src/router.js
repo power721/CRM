@@ -43,6 +43,19 @@ import SlaPolicies from './views/SlaPolicies.vue'
 import KnowledgeBase from './views/KnowledgeBase.vue'
 import ArticleForm from './views/ArticleForm.vue'
 import Surveys from './views/Surveys.vue'
+import SalesFunnel from './views/SalesFunnel.vue'
+import SalesRanking from './views/SalesRanking.vue'
+import RfmAnalysis from './views/RfmAnalysis.vue'
+import CustomReports from './views/CustomReports.vue'
+import RoleManagement from './views/RoleManagement.vue'
+import ApprovalFlows from './views/ApprovalFlows.vue'
+import OperationLogs from './views/OperationLogs.vue'
+import ApiDocs from './views/ApiDocs.vue'
+import DataImportExport from './views/DataImportExport.vue'
+import WorkflowDesigner from './views/WorkflowDesigner.vue'
+import PredictiveAnalytics from './views/PredictiveAnalytics.vue'
+import Organizations from './views/Organizations.vue'
+import CurrencySettings from './views/CurrencySettings.vue'
 import Contracts from './views/Contracts.vue'
 import ContractForm from './views/ContractForm.vue'
 import Payments from './views/Payments.vue'
@@ -75,6 +88,19 @@ const routes = [
   { path: '/knowledge/new', name: 'NewArticle', component: ArticleForm },
   { path: '/knowledge/:id/edit', name: 'EditArticle', component: ArticleForm },
   { path: '/surveys', name: 'Surveys', component: Surveys },
+  { path: '/sales-funnel', name: 'SalesFunnel', component: SalesFunnel },
+  { path: '/sales-ranking', name: 'SalesRanking', component: SalesRanking },
+  { path: '/rfm', name: 'RfmAnalysis', component: RfmAnalysis },
+  { path: '/custom-reports', name: 'CustomReports', component: CustomReports },
+  { path: '/role-management', name: 'RoleManagement', component: RoleManagement },
+  { path: '/approval-flows', name: 'ApprovalFlows', component: ApprovalFlows },
+  { path: '/operation-logs', name: 'OperationLogs', component: OperationLogs },
+  { path: '/api-docs', name: 'ApiDocs', component: ApiDocs },
+  { path: '/data-import-export', name: 'DataImportExport', component: DataImportExport },
+  { path: '/workflow-designer', name: 'WorkflowDesigner', component: WorkflowDesigner },
+  { path: '/predictive', name: 'PredictiveAnalytics', component: PredictiveAnalytics },
+  { path: '/organizations', name: 'Organizations', component: Organizations },
+  { path: '/currencies', name: 'CurrencySettings', component: CurrencySettings },
   { path: '/tags', name: 'Tags', component: Tags },
   { path: '/pool', name: 'SeaPool', component: SeaPool },
   { path: '/contacts', name: 'Contacts', component: Contacts },
